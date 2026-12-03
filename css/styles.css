@@ -4,7 +4,6 @@
   --bg: #ffffff;
   --pad-x: clamp(20px, 5vw, 112px);
   --header-h: clamp(72px, 11vh, 120px);
-  --hold-ms: 280ms;
 }
 
 *,
@@ -89,7 +88,7 @@ body { overflow: hidden; }
   outline: none;
 }
 
-.stage.is-armed { cursor: grabbing; }
+.stage.is-dragging { cursor: grabbing; }
 
 .stage:focus-visible::after {
   content: "";
@@ -110,72 +109,84 @@ body { overflow: hidden; }
 
 #scene.is-ready { opacity: 1; }
 
-/* ---------- Indicador de pulsación larga ---------- */
-.hold-ring {
-  position: fixed;
-  left: 0;
-  top: 0;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.6);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.hold-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-
-.hold-ring circle {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-dasharray: 119.4;
-  stroke-dashoffset: 119.4;
-}
-
-.hold-ring.is-holding { opacity: 1; transform: scale(1); }
-.hold-ring.is-holding circle {
-  animation: ring-fill var(--hold-ms) linear forwards;
-}
-
-.hold-arrows {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  font-size: 18px;
-  color: var(--ink);
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.hold-ring.is-armed { opacity: 1; transform: scale(1.1); }
-.hold-ring.is-armed circle { stroke-dashoffset: 0; animation: none; }
-.hold-ring.is-armed .hold-arrows { opacity: 1; }
-
-@keyframes ring-fill { to { stroke-dashoffset: 0; } }
-
-/* ---------- Pista ---------- */
-.hint {
+/* ---------- Carrusel: título y puntos ---------- */
+.carousel-ui {
   position: absolute;
   left: 50%;
-  bottom: max(28px, env(safe-area-inset-bottom));
+  bottom: max(26px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+}
+
+.project-label {
   margin: 0;
+  min-height: 24px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   font-size: 13px;
   font-weight: 300;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
   white-space: nowrap;
-  pointer-events: none;
-  transition: opacity 0.6s ease;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
-.hint.is-hidden { opacity: 0; }
+.project-label.is-changing { opacity: 0; transform: translateY(4px); }
+
+.label-num { font-weight: 400; color: var(--ink); }
+
+.label-title {
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.label-link {
+  pointer-events: auto;
+  color: var(--ink-soft);
+  text-decoration: none;
+  border-bottom: 1px solid #cfcfcf;
+  padding-bottom: 1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.label-link:hover,
+.label-link:focus-visible { color: var(--ink); border-color: var(--ink); outline: none; }
+
+.dots { display: flex; gap: 4px; pointer-events: auto; }
+
+.dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  position: relative;
+}
+
+.dot::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #d0d0d0;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.dot[aria-current="true"]::after { background: var(--ink); transform: scale(1.2); }
+.dot:hover::after { background: #8a8a8a; }
+.dot:focus-visible { outline: 1px solid var(--ink); outline-offset: -4px; border-radius: 50%; }
 
 .hint-icon {
   width: 22px;
@@ -183,6 +194,7 @@ body { overflow: hidden; }
   border: 1px solid currentColor;
   border-radius: 50%;
   position: relative;
+  flex: none;
 }
 
 .hint-icon::after {
@@ -232,6 +244,6 @@ body { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #scene, .hint, .hold-ring { transition: none; }
+  #scene, .project-label { transition: none; }
   .hint-icon::after { animation: none; }
 }

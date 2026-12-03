@@ -34,18 +34,14 @@
 
   <main class="hero">
     <div class="stage" id="stage" tabindex="0" role="img"
-         aria-label="3D dress form. Press and hold, then drag horizontally to rotate. Arrow keys also rotate it.">
+         aria-label="3D dress form. Drag horizontally or use the arrow keys to browse projects.">
       <canvas id="scene"></canvas>
-      <div class="hold-ring" id="holdRing" aria-hidden="true">
-        <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"></circle></svg>
-        <span class="hold-arrows">&#8596;</span>
-      </div>
     </div>
 
-    <p class="hint" id="hint">
-      <span class="hint-icon" aria-hidden="true"></span>
-      Press and hold, then drag to rotate
-    </p>
+    <div class="carousel-ui" id="carouselUi">
+      <p class="project-label" id="projectLabel" aria-live="polite"></p>
+      <div class="dots" id="dots" aria-label="Projects"></div>
+    </div>
 
     <p class="fallback" id="fallback" hidden>Your browser can't display the 3D model.</p>
     <noscript><p class="fallback">Enable JavaScript to see the 3D model.</p></noscript>

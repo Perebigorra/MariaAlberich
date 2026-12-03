@@ -1,21 +1,24 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { DEPTH, TORSO_PROFILE, radiusAt, bustOffset, surfacePoint } from './form.js';
+import { smoothSeam } from './garments/shared.js';
+import { projects } from './projects.js';
 
 /* =========================================================
    Ajustes
    ========================================================= */
-const HOLD_MS = 280;          // duración de la pulsación larga
-const MOVE_TOLERANCE = 10;    // px que se puede mover el dedo antes de activar
-const ROT_PER_PX = 0.011;     // radianes por píxel de arrastre
-const INERTIA_DAMPING = 3.2;  // cuanto mayor, antes frena
-const DEPTH = 0.72;           // el busto es más ancho que profundo
+const TURN_WIDTH = 0.85;      // fracción del ancho de pantalla que equivale a una vuelta
+const COMMIT_AT = 0.25;       // fracción de vuelta para pasar al siguiente proyecto
+const FLICK_SPEED = 4;        // rad/s: un gesto rápido también pasa de proyecto
+const EDGE_LIMIT = 0.45;      // giro máximo (rad) en los extremos del carrusel
+const TAP_MAX_MOVE = 6;       // px: por debajo es un toque, no un arrastre
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('scene');
-const holdRing = document.getElementById('holdRing');
-const hint = document.getElementById('hint');
+const dotsEl = document.getElementById('dots');
+const labelEl = document.getElementById('projectLabel');
 const header = document.querySelector('.site-header');
 
 /* =========================================================
@@ -26,7 +29,7 @@ try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
 } catch (err) {
   document.getElementById('fallback').hidden = false;
-  hint.hidden = true;
+  document.getElementById('carouselUi').hidden = true;
   throw err;
 }
 
@@ -162,28 +165,6 @@ const wood = new THREE.MeshStandardMaterial({
    ========================================================= */
 const v2 = (x, y) => new THREE.Vector2(x, y);
 
-// Suaviza las normales en la costura donde el torno cierra el círculo
-function smoothSeam(geometry) {
-  geometry.computeVertexNormals();
-  const pos = geometry.attributes.position;
-  const nor = geometry.attributes.normal;
-  const groups = new Map();
-  for (let i = 0; i < pos.count; i++) {
-    const k = `${pos.getX(i).toFixed(4)}|${pos.getY(i).toFixed(4)}|${pos.getZ(i).toFixed(4)}`;
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(i);
-  }
-  const n = new THREE.Vector3();
-  for (const idx of groups.values()) {
-    if (idx.length < 2) continue;
-    n.set(0, 0, 0);
-    idx.forEach((i) => n.add(new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i))));
-    n.normalize();
-    idx.forEach((i) => nor.setXYZ(i, n.x, n.y, n.z));
-  }
-  nor.needsUpdate = true;
-}
-
 function lathe(points, segments = 96) {
   // phiStart = PI deja la junta del torno en la espalda, no en el frente
   return new THREE.LatheGeometry(points, segments, Math.PI, Math.PI * 2);
@@ -220,42 +201,13 @@ addMesh(lathe([
 ], 64), wood, model);
 
 // --- Torso de tela ---
-const torsoProfile = [
-  [0.000, 1.240], [0.378, 1.240], [0.390, 1.254], [0.391, 1.330],
-  [0.380, 1.450], [0.352, 1.575], [0.308, 1.690], [0.276, 1.780],
-  [0.280, 1.860], [0.300, 1.960], [0.315, 2.040], [0.326, 2.120],
-  [0.332, 2.170], [0.326, 2.225], [0.302, 2.268], [0.255, 2.302],
-  [0.198, 2.330], [0.160, 2.348], [0.148, 2.362], [0.142, 2.440],
-  [0.137, 2.490], [0.130, 2.500], [0.000, 2.500],
-];
+// Perfil, radio, pecho y superficie vienen de form.js
+const seamPoint = (phi, y, lift) => {
+  const p = surfacePoint(phi, y, lift);
+  return new THREE.Vector3(p.x, p.y, p.z);
+};
 
-// Radio del torso a una altura dada (interpolación lineal del perfil)
-function radiusAt(y) {
-  for (let i = 1; i < torsoProfile.length - 1; i++) {
-    const [r0, y0] = torsoProfile[i];
-    const [r1, y1] = torsoProfile[i + 1];
-    if (y >= y0 && y <= y1) return r0 + ((y - y0) / (y1 - y0)) * (r1 - r0);
-  }
-  return 0;
-}
-
-// Volumen del pecho en la parte delantera
-function bustOffset(x, y) {
-  const vy = Math.exp(-Math.pow((y - 1.98) / 0.1, 2));
-  const vx = Math.exp(-Math.pow((Math.abs(x) - 0.13) / 0.085, 2));
-  return 0.04 * vy * vx;
-}
-
-// Punto sobre la superficie del torso (phi = 0 es el frente)
-function surfacePoint(phi, y, lift = 0.004) {
-  const r = radiusAt(y) * (1 + lift);
-  const x = Math.sin(phi) * r;
-  let z = Math.cos(phi) * r * DEPTH;
-  if (z > 0) z += bustOffset(x, y);
-  return new THREE.Vector3(x, y, z);
-}
-
-const torsoGeo = lathe(torsoProfile.map(([r, y]) => v2(r, y)), 128);
+const torsoGeo = lathe(TORSO_PROFILE.map(([r, y]) => v2(r, y)), 128);
 {
   const p = torsoGeo.attributes.position;
   for (let i = 0; i < p.count; i++) {
@@ -282,14 +234,14 @@ function verticalSeam(phiFn, yStart, yEnd, steps = 60) {
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const y = yStart + ((yEnd - yStart) * i) / steps;
-    pts.push(surfacePoint(phiFn(y), y));
+    pts.push(seamPoint(phiFn(y), y));
   }
   seamTube(pts);
 }
 
 function ringSeam(y, lift = 0.004) {
   const pts = [];
-  for (let i = 0; i < 96; i++) pts.push(surfacePoint((i / 96) * Math.PI * 2, y, lift));
+  for (let i = 0; i < 96; i++) pts.push(seamPoint((i / 96) * Math.PI * 2, y, lift));
   seamTube(pts, true);
 }
 
@@ -356,7 +308,7 @@ function frame() {
   camera.aspect = w / h;
 
   const headerH = header.offsetHeight;
-  const bottomGap = 72;
+  const bottomGap = 104;
   const avail = Math.max(200, h - headerH - bottomGap);
 
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
@@ -378,140 +330,236 @@ function frame() {
 window.addEventListener('resize', frame);
 frame();
 
-/* =========================================================
-   Interacción: pulsación larga + arrastre horizontal
-   ========================================================= */
-let targetRot = reduceMotion ? 0 : -0.9;
-let shownRot = targetRot;
-let velocity = 0;
 
-const gesture = {
-  id: null,
-  armed: false,
-  timer: 0,
-  startX: 0,
-  startY: 0,
-  lastX: 0,
-  lastT: 0,
-  travelled: 0,
+/* =========================================================
+   Prendas de cada proyecto (se crean una vez y se ocultan)
+   ========================================================= */
+const garments = projects.map((p) => {
+  const g = p.create({ renderer });
+  model.add(g.group);
+  return g;
+});
+
+// índice 0 = maniquí desnudo; índice n = projects[n - 1]
+const STATES = projects.length + 1;
+const garmentFor = (index) => (index > 0 ? garments[index - 1] : null);
+
+/* =========================================================
+   Carrusel: arrastrar gira el maniquí; cada vuelta = un proyecto
+   ========================================================= */
+const params = new URLSearchParams(location.search);
+const startSlug = params.get('project');
+let index = Math.max(0, projects.findIndex((p) => p.slug === startSlug) + 1);
+
+let theta = 0;          // giro respecto a la posición de reposo
+let pending = null;     // índice hacia el que se está girando
+let anim = null;        // animación en curso
+let introOffset = reduceMotion ? 0 : -0.9;
+let introStart = performance.now() + 300;
+const INTRO_MS = 1600;
+
+const drag = { id: null, startX: 0, startY: 0, startT: 0, lastX: 0, lastT: 0, velocity: 0, moved: 0 };
+
+const smoothstep = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const rubber = (x) => Math.sign(x) * EDGE_LIMIT * (1 - Math.exp(-Math.abs(x) / EDGE_LIMIT));
+
+// girar a la izquierda (theta < 0) avanza, como pasar página en el móvil
+const targetFromTheta = (t) => {
+  const next = index + (t < 0 ? 1 : -1);
+  return next >= 0 && next < STATES ? next : null;
 };
 
-let introActive = !reduceMotion;
-const introStart = performance.now() + 300;
-const INTRO_MS = 1800;
-
-function placeRing(x, y) {
-  holdRing.style.left = `${x}px`;
-  holdRing.style.top = `${y}px`;
+function applyReveals() {
+  const p = Math.min(1, Math.abs(theta) / (Math.PI * 2));
+  garments.forEach((g) => g.setReveal(0));
+  const current = garmentFor(index);
+  if (pending === null) {
+    if (current) current.setReveal(1);
+    return;
+  }
+  if (current) current.setReveal(1 - smoothstep(0.1, 0.48, p));
+  const next = garmentFor(pending);
+  if (next) next.setReveal(smoothstep(0.52, 0.9, p));
 }
 
-function resetGesture() {
-  clearTimeout(gesture.timer);
-  try {
-    if (gesture.id !== null && stage.hasPointerCapture(gesture.id)) stage.releasePointerCapture(gesture.id);
-  } catch (_) { /* nada que liberar */ }
-  gesture.id = null;
-  gesture.armed = false;
-  stage.classList.remove('is-armed');
-  holdRing.classList.remove('is-holding', 'is-armed');
+function radPerPx() {
+  return (Math.PI * 2) / (TURN_WIDTH * Math.min(1000, Math.max(320, stage.clientWidth)));
 }
 
-function arm() {
-  gesture.armed = true;
-  introActive = false;
-  velocity = 0;
-  stage.classList.add('is-armed');
-  holdRing.classList.remove('is-holding');
-  holdRing.classList.add('is-armed');
-  if (navigator.vibrate) navigator.vibrate(8);
+function animateTo(to, duration, onDone) {
+  anim = { from: theta, to, start: performance.now(), duration, onDone };
 }
 
+function commit(target) {
+  const dir = target > index ? -1 : 1;
+  pending = target;
+  const remaining = 1 - Math.min(1, Math.abs(theta) / (Math.PI * 2));
+  animateTo(dir * Math.PI * 2, 260 + 620 * remaining, () => {
+    index = target;
+    pending = null;
+    theta = 0;
+    updateUi();
+  });
+}
+
+function cancel() {
+  animateTo(0, 420, () => { pending = null; });
+}
+
+// Navegación por botones, teclado o puntos
+function goTo(target) {
+  if (anim || drag.id !== null || target === index || target < 0 || target >= STATES) return;
+  introOffset = 0;
+  commit(target);
+}
+
+/* ---------- Puntero ---------- */
 stage.addEventListener('pointerdown', (e) => {
-  if (e.button !== 0 || gesture.id !== null) return;
-  gesture.id = e.pointerId;
-  gesture.startX = gesture.lastX = e.clientX;
-  gesture.startY = e.clientY;
-  gesture.lastT = performance.now();
-  gesture.travelled = 0;
+  if (e.button !== 0 || drag.id !== null || anim) return;
+  drag.id = e.pointerId;
+  drag.startX = drag.lastX = e.clientX;
+  drag.startY = e.clientY;
+  drag.startT = drag.lastT = performance.now();
+  drag.velocity = 0;
+  drag.moved = 0;
   try { stage.setPointerCapture(e.pointerId); } catch (_) { /* puntero sintético */ }
-
-  placeRing(e.clientX, e.clientY);
-  // reinicia la animación del anillo
-  holdRing.classList.remove('is-holding');
-  void holdRing.offsetWidth;
-  holdRing.classList.add('is-holding');
-
-  gesture.timer = setTimeout(arm, HOLD_MS);
+  stage.classList.add('is-dragging');
 });
 
 stage.addEventListener('pointermove', (e) => {
-  if (e.pointerId !== gesture.id) return;
+  if (e.pointerId !== drag.id) return;
+  const now = performance.now();
+  const dx = e.clientX - drag.lastX;
+  const dt = Math.max(1, now - drag.lastT) / 1000;
+  drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY));
+  if (drag.moved < TAP_MAX_MOVE) return;
 
-  if (!gesture.armed) {
-    const moved = Math.hypot(e.clientX - gesture.startX, e.clientY - gesture.startY);
-    if (moved > MOVE_TOLERANCE) resetGesture();
+  introOffset = 0;
+  const raw = (e.clientX - drag.startX) * radPerPx();
+  const target = targetFromTheta(raw);
+  if (target === null) {
+    pending = null;
+    theta = rubber(raw);
+  } else {
+    pending = target;
+    theta = Math.max(-Math.PI * 2, Math.min(Math.PI * 2, raw));
+  }
+  drag.velocity = drag.velocity * 0.6 + ((dx * radPerPx()) / dt) * 0.4;
+  drag.lastX = e.clientX;
+  drag.lastT = now;
+});
+
+function endDrag(e) {
+  if (e.pointerId !== drag.id) return;
+  try { if (stage.hasPointerCapture(drag.id)) stage.releasePointerCapture(drag.id); } catch (_) { /* nada */ }
+  drag.id = null;
+  stage.classList.remove('is-dragging');
+
+  // Un toque sobre la prenda abre el proyecto
+  if (drag.moved < TAP_MAX_MOVE && e.type === 'pointerup') {
+    if (index > 0 && hitsModel(e.clientX, e.clientY)) location.href = projects[index - 1].url;
     return;
   }
 
-  const now = performance.now();
-  const dx = e.clientX - gesture.lastX;
-  const dt = Math.max(1, now - gesture.lastT) / 1000;
-
-  targetRot += dx * ROT_PER_PX;
-  const instant = (dx * ROT_PER_PX) / dt;
-  velocity = velocity * 0.6 + instant * 0.4;
-
-  gesture.travelled += Math.abs(dx);
-  if (gesture.travelled > 30) hint.classList.add('is-hidden');
-
-  gesture.lastX = e.clientX;
-  gesture.lastT = now;
-  placeRing(e.clientX, e.clientY);
-});
-
-function endGesture(e) {
-  if (e.pointerId !== gesture.id) return;
-  // si el dedo lleva quieto un rato, no hay inercia
-  if (!gesture.armed || performance.now() - gesture.lastT > 90) velocity = 0;
-  if (reduceMotion) velocity = 0;
-  resetGesture();
+  const p = Math.abs(theta) / (Math.PI * 2);
+  const stale = performance.now() - drag.lastT > 90;
+  const flick = !stale && Math.abs(drag.velocity) > FLICK_SPEED && Math.sign(drag.velocity) === Math.sign(theta);
+  if (pending !== null && (p > COMMIT_AT || (flick && p > 0.03))) commit(pending);
+  else cancel();
 }
 
-stage.addEventListener('pointerup', endGesture);
-stage.addEventListener('pointercancel', endGesture);
+stage.addEventListener('pointerup', endDrag);
+stage.addEventListener('pointercancel', endDrag);
 stage.addEventListener('contextmenu', (e) => e.preventDefault());
 
-// Teclado (accesibilidad)
+const raycaster = new THREE.Raycaster();
+function hitsModel(x, y) {
+  const rect = canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((x - rect.left) / rect.width) * 2 - 1, -((y - rect.top) / rect.height) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  return raycaster.intersectObject(model, true).length > 0;
+}
+
+// Teclado: flechas
 stage.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-    e.preventDefault();
-    introActive = false;
-    velocity = 0;
-    targetRot += (e.key === 'ArrowRight' ? 1 : -1) * 0.3;
-    hint.classList.add('is-hidden');
-  }
+  if (e.key === 'ArrowRight') { e.preventDefault(); goTo(index + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(index - 1); }
+  if (e.key === 'Enter' && index > 0) location.href = projects[index - 1].url;
 });
+
+/* =========================================================
+   Interfaz: puntos y título del proyecto
+   ========================================================= */
+const dots = [];
+for (let i = 0; i < STATES; i++) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'dot';
+  b.setAttribute('aria-label', i === 0 ? 'Dress form' : `Project ${projects[i - 1].number}: ${projects[i - 1].title}`);
+  b.addEventListener('click', () => goTo(i));
+  dotsEl.appendChild(b);
+  dots.push(b);
+}
+
+function updateUi() {
+  dots.forEach((d, i) => d.setAttribute('aria-current', i === index ? 'true' : 'false'));
+
+  labelEl.classList.add('is-changing');
+  setTimeout(() => {
+    if (index === 0) {
+      labelEl.innerHTML = '<span class="hint-icon" aria-hidden="true"></span>Swipe to explore projects';
+    } else {
+      const p = projects[index - 1];
+      labelEl.innerHTML =
+        `<span class="label-num">${p.number}</span>` +
+        `<span class="label-title">${p.title}</span>` +
+        `<a class="label-link" href="${p.url}">View project <span aria-hidden="true">&rarr;</span></a>`;
+    }
+    labelEl.classList.remove('is-changing');
+  }, 180);
+
+  // la URL refleja el proyecto visible (para volver desde su página)
+  const url = index === 0 ? location.pathname : `${location.pathname}?project=${projects[index - 1].slug}`;
+  history.replaceState(null, '', url);
+  stage.setAttribute('aria-label',
+    index === 0
+      ? '3D dress form. Drag horizontally or use the arrow keys to browse projects.'
+      : `3D dress form wearing ${projects[index - 1].title}. Drag or use the arrow keys to browse; press Enter to open the project.`);
+}
+
+updateUi();
 
 /* =========================================================
    Bucle de render
    ========================================================= */
 const clock = new THREE.Clock();
-const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
 function tick() {
-  const dt = Math.min(clock.getDelta(), 0.05);
+  clock.getDelta();
+  const now = performance.now();
 
-  if (introActive) {
-    const t = Math.min(1, Math.max(0, (performance.now() - introStart) / INTRO_MS));
-    targetRot = shownRot = -0.9 * (1 - easeOutCubic(t));
-    if (t >= 1) introActive = false;
-  } else if (!gesture.armed && Math.abs(velocity) > 0.001) {
-    targetRot += velocity * dt;
-    velocity *= Math.exp(-INERTIA_DAMPING * dt);
+  if (introOffset !== 0) {
+    const t = Math.min(1, Math.max(0, (now - introStart) / INTRO_MS));
+    introOffset = -0.9 * (1 - easeOutCubic(t));
+    if (t >= 1) introOffset = 0;
   }
 
-  shownRot += (targetRot - shownRot) * Math.min(1, dt * 16);
-  model.rotation.y = shownRot;
+  if (anim) {
+    const t = Math.min(1, (now - anim.start) / anim.duration);
+    theta = anim.from + (anim.to - anim.from) * easeOutCubic(t);
+    if (t >= 1) {
+      const done = anim.onDone;
+      anim = null;
+      if (done) done();
+    }
+  }
+
+  applyReveals();
+  model.rotation.y = theta + introOffset;
 
   renderer.render(scene, camera);
   requestAnimationFrame(tick);

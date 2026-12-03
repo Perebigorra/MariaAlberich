@@ -260,12 +260,13 @@ function paintBodice() {
 
     // apliques
     [1, -1].forEach((side) => {
-      const cx = 0.135 * side;
-      const cy = 1.975;
+      const cx = 0.14 * side;
+      const cy = 1.97;
+      const k = 1.28; // tamaño del aplique
       const { sx, sy } = m.scale(Math.abs(cx), cy);
       ctx.save();
       ctx.translate(m.px(phiForX(cx, cy)), m.py(cy));
-      ctx.scale(sx * side, -sy);
+      ctx.scale(sx * side * k, -sy * k);
       applique(ctx, s);
       ctx.restore();
     });
@@ -379,7 +380,7 @@ export function createEmeraldCorset({ renderer }) {
     createShell({ y0: B_Y0, y1: B_Y1, offset: 0.013, segU: 256, segV: 180 }),
     bodiceMat
   );
-  bodice.receiveShadow = true;
+  bodice.receiveShadow = false; // evita bandas de sombra del torso que queda debajo
   group.add(bodice);
 
   // Falda
@@ -400,7 +401,7 @@ export function createEmeraldCorset({ renderer }) {
     createShell({ y0: S_Y0, y1: S_Y1, segU: 160, segV: 90, profile: skirtProfile }),
     skirtMat
   );
-  skirt.receiveShadow = true;
+  skirt.receiveShadow = false;
   group.add(skirt);
 
   group.visible = false;

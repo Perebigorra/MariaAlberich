@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Maria Alberich</title>
+  <meta name="description" content="Maria Alberich — Atelier">
+  <meta name="theme-color" content="#ffffff">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="./" aria-label="Maria Alberich, home">Maria Alberich</a>
+    <nav class="nav" aria-label="Main">
+      <a href="./" aria-current="page">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="hero">
+    <div class="stage" id="stage" tabindex="0" role="img"
+         aria-label="3D dress form. Press and hold, then drag horizontally to rotate. Arrow keys also rotate it.">
+      <canvas id="scene"></canvas>
+      <div class="hold-ring" id="holdRing" aria-hidden="true">
+        <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"></circle></svg>
+        <span class="hold-arrows">&#8596;</span>
+      </div>
+    </div>
+
+    <p class="hint" id="hint">
+      <span class="hint-icon" aria-hidden="true"></span>
+      Press and hold, then drag to rotate
+    </p>
+
+    <p class="fallback" id="fallback" hidden>Your browser can't display the 3D model.</p>
+    <noscript><p class="fallback">Enable JavaScript to see the 3D model.</p></noscript>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

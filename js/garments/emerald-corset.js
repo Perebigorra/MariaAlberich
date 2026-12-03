@@ -185,17 +185,17 @@ function stem(ctx, pts, s) {
 // Composición de un aplique (lado derecho; el izquierdo es su espejo)
 // Coordenadas relativas al centro (0.135, 1.975). x crece hacia fuera.
 function applique(ctx, s) {
-  stem(ctx, [[-0.075, -0.13], [-0.02, -0.07], [0, 0], [0.03, 0.05], [0.06, 0.075]], s);
+  stem(ctx, [[-0.06, -0.13], [-0.02, -0.07], [0, 0], [0.03, 0.05], [0.06, 0.075]], s);
   stem(ctx, [[0, 0], [0.05, -0.02], [0.095, -0.03]], s);
-  stem(ctx, [[-0.01, -0.04], [-0.05, -0.04], [-0.085, -0.02]], s);
+  stem(ctx, [[-0.01, -0.04], [-0.04, -0.045], [-0.065, -0.03]], s);
   stem(ctx, [[0.02, 0.03], [0.0, 0.07], [-0.03, 0.085]], s);
 
   const L = 0.03;
   [
     [0.035, 0.055, 0.9], [0.05, 0.07, 0.3], [0.06, 0.075, 1.2], [0.015, 0.045, 1.8],
     [0.06, -0.022, -0.3], [0.08, -0.028, 0.4], [0.095, -0.03, -0.6], [0.045, -0.02, -1.4],
-    [-0.04, -0.04, 2.6], [-0.065, -0.035, 3.6], [-0.085, -0.02, 2.9],
-    [-0.035, -0.085, 3.9], [-0.055, -0.105, 3.2], [-0.07, -0.125, 4.2], [-0.02, -0.07, 4.6],
+    [-0.04, -0.045, 2.6], [-0.06, -0.035, 3.4],
+    [-0.03, -0.085, 3.9], [-0.045, -0.105, 3.3], [-0.06, -0.125, 4.2], [-0.015, -0.07, 4.9], [0.0, -0.11, 5.4],
     [-0.01, 0.07, 2.2], [-0.03, 0.085, 2.8], [0.005, 0.08, 1.4],
   ].forEach(([x, y, a], i) => leaf(ctx, x, y, L * (0.8 + (i % 3) * 0.15), a, s));
 
@@ -203,7 +203,8 @@ function applique(ctx, s) {
   rose(ctx, 0.05, -0.075, 0.022, s);
   flower(ctx, -0.045, 0.03, 0.008, s);
   flower(ctx, 0.075, 0.02, 0.007, s);
-  flower(ctx, -0.07, -0.065, 0.007, s);
+  flower(ctx, -0.055, -0.065, 0.007, s);
+  flower(ctx, 0.03, -0.12, 0.006, s);
   flower(ctx, 0.1, -0.06, 0.006, s);
 }
 
@@ -232,7 +233,7 @@ function paintBodice() {
 
   const styles = {
     color: { base: '#0c4a3e', line: '#d2b06a', fill: 'rgba(196,160,88,0.62)', trim: '#c9a55c', trimLine: '#8a6a2e', seam: 'rgba(0,0,0,0.22)' },
-    orm:   { base: 'rgb(0,105,0)', line: 'rgb(0,90,235)', fill: 'rgba(0,95,215,0.62)', trim: 'rgb(0,85,230)', trimLine: 'rgb(0,120,150)', seam: 'rgb(0,130,0)' },
+    orm:   { base: 'rgb(0,150,0)', line: 'rgb(0,90,235)', fill: 'rgba(0,95,215,0.62)', trim: 'rgb(0,85,230)', trimLine: 'rgb(0,120,150)', seam: 'rgb(0,130,0)' },
     bump:  { base: '#808080', line: '#f0f0f0', fill: 'rgba(205,205,205,0.7)', trim: '#e6e6e6', trimLine: '#a8a8a8', seam: '#5a5a5a' },
   };
 
@@ -260,9 +261,9 @@ function paintBodice() {
 
     // apliques
     [1, -1].forEach((side) => {
-      const cx = 0.14 * side;
-      const cy = 1.97;
-      const k = 1.28; // tamaño del aplique
+      const cx = 0.155 * side;
+      const cy = 1.93;
+      const k = 1.45; // tamaño del aplique
       const { sx, sy } = m.scale(Math.abs(cx), cy);
       ctx.save();
       ctx.translate(m.px(phiForX(cx, cy)), m.py(cy));
@@ -370,6 +371,7 @@ export function createEmeraldCorset({ renderer }) {
     metalness: 1,
     bumpMap: toTexture(tex.bump, { renderer }),
     bumpScale: 2.2,
+    envMapIntensity: 0.55,
     sheen: 0.35,
     sheenRoughness: 0.45,
     sheenColor: new THREE.Color(0x3c8f7c),
@@ -389,7 +391,8 @@ export function createEmeraldCorset({ renderer }) {
     map: toTexture(sk.color, { srgb: true, renderer }),
     alphaMap: toTexture(sk.mask, { renderer }),
     alphaTest: 0.5,
-    roughness: 0.55,
+    roughness: 0.72,
+    envMapIntensity: 0.5,
     sheen: 0.4,
     sheenRoughness: 0.5,
     sheenColor: new THREE.Color(0x2f5a50),

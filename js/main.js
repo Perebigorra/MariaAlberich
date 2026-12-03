@@ -299,37 +299,69 @@ blob.position.set(0.05, 0.002, -0.02);
 scene.add(blob);
 
 /* =========================================================
-   Encuadre: el maniquí ocupa el espacio bajo el header
+   Encuadre
+   El maniquí se centra en una "región" de la pantalla. Con un proyecto
+   abierto la región se reduce: a la izquierda en escritorio (ficha a la
+   derecha) o arriba en móvil (ficha como hoja inferior).
    ========================================================= */
-function frame() {
-  const w = stage.clientWidth;
-  const h = stage.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
+const panel = document.getElementById('projectPanel');
+const carouselUi = document.getElementById('carouselUi');
+const isCompact = () => stage.clientWidth < 820;
 
-  const headerH = header.offsetHeight;
-  const bottomGap = 104;
-  const avail = Math.max(200, h - headerH - bottomGap);
+let viewW = 0;
+let viewH = 0;
+
+function resize() {
+  viewW = stage.clientWidth;
+  viewH = stage.clientHeight;
+  renderer.setSize(viewW, viewH, false);
+  camera.aspect = viewW / viewH;
+}
+
+function regionFor(open) {
+  const top = header.offsetHeight;
+  if (!open) return { x0: 0, x1: viewW, y0: top, y1: viewH - 104 };
+  if (isCompact()) {
+    return { x0: 0, x1: viewW, y0: top - 8, y1: viewH - panel.offsetHeight - 58 };
+  }
+  const right = parseFloat(getComputedStyle(panel).right) || 0;
+  return { x0: 0, x1: viewW - panel.offsetWidth - right, y0: top, y1: viewH - 72 };
+}
+
+function layoutCamera(t) {
+  const a = regionFor(false);
+  const b = regionFor(true);
+  const r = {
+    x0: a.x0 + (b.x0 - a.x0) * t,
+    x1: a.x1 + (b.x1 - a.x1) * t,
+    y0: a.y0 + (b.y0 - a.y0) * t,
+    y1: a.y1 + (b.y1 - a.y1) * t,
+  };
+  const rw = Math.max(120, r.x1 - r.x0);
+  const rh = Math.max(160, r.y1 - r.y0);
 
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const byHeight = (MODEL_TOP * h) / (0.86 * avail);
-  const byWidth = MODEL_WIDTH / (0.62 * camera.aspect);
-  const visibleH = Math.max(byHeight, byWidth);
-  const dist = visibleH / (2 * tanHalf);
+  const byHeight = (MODEL_TOP * viewH) / (0.86 * rh);
+  const byWidth = (MODEL_WIDTH * viewH) / (0.62 * rw);
+  const dist = Math.max(byHeight, byWidth) / (2 * tanHalf);
 
   const centerY = MODEL_TOP / 2;
   camera.position.set(0, centerY + 0.2, dist);
   camera.lookAt(0, centerY, 0);
 
-  // Desplaza la imagen para centrarla en el hueco libre
-  const shift = headerH + avail / 2 - h / 2;
-  camera.setViewOffset(w, h, 0, -shift, w, h);
+  // desplaza la imagen para centrarla en la región
+  const cx = (r.x0 + r.x1) / 2;
+  const cy = (r.y0 + r.y1) / 2;
+  camera.setViewOffset(viewW, viewH, -(cx - viewW / 2), -(cy - viewH / 2), viewW, viewH);
   camera.updateProjectionMatrix();
+
+  // los puntos siguen al maniquí
+  carouselUi.style.left = `${cx}px`;
+  carouselUi.style.bottom = isCompact() && t > 0 ? `${26 + (panel.offsetHeight + 4) * t}px` : '';
 }
 
-window.addEventListener('resize', frame);
-frame();
-
+window.addEventListener('resize', resize);
+resize();
 
 /* =========================================================
    Prendas de cada proyecto (se crean una vez y se ocultan)
@@ -354,6 +386,8 @@ let index = Math.max(0, projects.findIndex((p) => p.slug === startSlug) + 1);
 let theta = 0;          // giro respecto a la posición de reposo
 let pending = null;     // índice hacia el que se está girando
 let anim = null;        // animación en curso
+let layoutT = 0;        // 0 = maniquí centrado, 1 = ficha abierta
+let layoutTarget = 0;
 let introOffset = reduceMotion ? 0 : -0.9;
 let introStart = performance.now() + 300;
 const INTRO_MS = 1600;
@@ -397,6 +431,7 @@ function animateTo(to, duration, onDone) {
 function commit(target) {
   const dir = target > index ? -1 : 1;
   pending = target;
+  showPanel(target);
   const remaining = 1 - Math.min(1, Math.abs(theta) / (Math.PI * 2));
   animateTo(dir * Math.PI * 2, 260 + 620 * remaining, () => {
     index = target;
@@ -408,6 +443,7 @@ function commit(target) {
 
 function cancel() {
   animateTo(0, 420, () => { pending = null; });
+  showPanel(index);
 }
 
 // Navegación por botones, teclado o puntos
@@ -507,20 +543,7 @@ for (let i = 0; i < STATES; i++) {
 
 function updateUi() {
   dots.forEach((d, i) => d.setAttribute('aria-current', i === index ? 'true' : 'false'));
-
-  labelEl.classList.add('is-changing');
-  setTimeout(() => {
-    if (index === 0) {
-      labelEl.innerHTML = '<span class="hint-icon" aria-hidden="true"></span>Swipe to explore projects';
-    } else {
-      const p = projects[index - 1];
-      labelEl.innerHTML =
-        `<span class="label-num">${p.number}</span>` +
-        `<span class="label-title">${p.title}</span>` +
-        `<a class="label-link" href="${p.url}">View project <span aria-hidden="true">&rarr;</span></a>`;
-    }
-    labelEl.classList.remove('is-changing');
-  }, 180);
+  labelEl.classList.toggle('is-hidden', index > 0);
 
   // la URL refleja el proyecto visible (para volver desde su página)
   const url = index === 0 ? location.pathname : `${location.pathname}?project=${projects[index - 1].slug}`;
@@ -531,6 +554,50 @@ function updateUi() {
       : `3D dress form wearing ${projects[index - 1].title}. Drag or use the arrow keys to browse; press Enter to open the project.`);
 }
 
+/* ---------- Ficha del proyecto ---------- */
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let panelFor = 0;
+
+function panelHtml(p) {
+  return `
+    <p class="panel-num">${esc(p.number)}</p>
+    <h2 class="panel-title">${esc(p.title)}</h2>
+    <p class="panel-lead">${esc(p.lead)}</p>
+    <dl class="panel-specs">
+      ${p.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+    </dl>
+    <div class="panel-thumbs">
+      ${p.thumbs.map((t) => `<a href="${esc(p.url)}"><img src="${esc(t.src)}" alt="${esc(t.alt)}" loading="lazy"></a>`).join('')}
+    </div>
+    <a class="panel-cta" href="${esc(p.url)}">View project <span aria-hidden="true">&rarr;</span></a>`;
+}
+
+function showPanel(target) {
+  layoutTarget = target > 0 ? 1 : 0;
+  labelEl.classList.toggle('is-hidden', target > 0);
+  if (target === panelFor) return;
+  const open = target > 0;
+  const swap = () => {
+    if (open) panel.innerHTML = panelHtml(projects[target - 1]);
+    panel.classList.toggle('is-open', open);
+    panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+    panel.inert = !open;
+  };
+  // si ya había otra ficha abierta, se funde antes de cambiar el contenido
+  if (panelFor > 0 && open) {
+    panel.classList.remove('is-open');
+    setTimeout(swap, 260);
+  } else {
+    swap();
+  }
+  panelFor = target;
+}
+
+if (index > 0) {
+  showPanel(index);
+  layoutT = 1;
+}
+labelEl.innerHTML = '<span class="hint-icon" aria-hidden="true"></span>Swipe to explore projects';
 updateUi();
 
 /* =========================================================
@@ -539,7 +606,6 @@ updateUi();
 const clock = new THREE.Clock();
 
 function tick() {
-  clock.getDelta();
   const now = performance.now();
 
   if (introOffset !== 0) {
@@ -557,6 +623,13 @@ function tick() {
       if (done) done();
     }
   }
+
+  // desplazamiento suave hacia la posición con o sin ficha
+  const dt = Math.min(clock.getDelta(), 0.05);
+  layoutT += (layoutTarget - layoutT) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 6));
+  if (Math.abs(layoutTarget - layoutT) < 0.0005) layoutT = layoutTarget;
+  const eased = layoutT * layoutT * (3 - 2 * layoutT);
+  layoutCamera(eased);
 
   applyReveals();
   model.rotation.y = theta + introOffset;

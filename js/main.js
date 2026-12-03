@@ -33,7 +33,7 @@ try {
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -42,16 +42,16 @@ scene.background = new THREE.Color(0xffffff);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.4;
 
 const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
 
 /* =========================================================
    Luces
    ========================================================= */
-scene.add(new THREE.HemisphereLight(0xffffff, 0xf1ece4, 0.9));
+scene.add(new THREE.HemisphereLight(0xffffff, 0xe9e2d6, 0.55));
 
-const key = new THREE.DirectionalLight(0xfff8ef, 2.1);
+const key = new THREE.DirectionalLight(0xfff6ea, 2.7);
 key.position.set(-2.2, 5.5, 3.6);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
@@ -104,8 +104,8 @@ linenBump.repeat.set(10, 7);
 
 // Veta de madera clara
 const woodMap = canvasTexture(256, 512, (ctx, w, h) => {
-  const light = [236, 211, 168];
-  const dark = [214, 178, 126];
+  const light = [229, 197, 148];
+  const dark = [204, 163, 108];
   const img = ctx.createImageData(w, h);
   for (let x = 0; x < w; x++) {
     const grain = 0.5 + 0.5 * Math.sin(x * 0.32 + Math.sin(x * 0.045) * 4);
@@ -139,7 +139,7 @@ const contactShadow = canvasTexture(256, 256, (ctx, w, h) => {
    Materiales
    ========================================================= */
 const fabric = new THREE.MeshPhysicalMaterial({
-  color: 0xefe9de,
+  color: 0xece5d8,
   roughness: 0.92,
   sheen: 0.6,
   sheenRoughness: 0.8,
@@ -148,7 +148,7 @@ const fabric = new THREE.MeshPhysicalMaterial({
   bumpScale: 0.35,
 });
 
-const seamMat = new THREE.MeshStandardMaterial({ color: 0xe2dacb, roughness: 0.85 });
+const seamMat = new THREE.MeshStandardMaterial({ color: 0xf4efe6, roughness: 0.8 });
 
 const wood = new THREE.MeshStandardMaterial({
   map: woodMap,
@@ -221,12 +221,12 @@ addMesh(lathe([
 
 // --- Torso de tela ---
 const torsoProfile = [
-  [0.000, 1.240], [0.372, 1.240], [0.383, 1.252], [0.383, 1.330],
-  [0.373, 1.450], [0.350, 1.580], [0.316, 1.700], [0.293, 1.790],
-  [0.296, 1.870], [0.309, 1.970], [0.318, 2.050], [0.329, 2.150],
-  [0.335, 2.205], [0.328, 2.255], [0.292, 2.292], [0.205, 2.318],
-  [0.152, 2.330], [0.143, 2.342], [0.139, 2.420], [0.134, 2.470],
-  [0.128, 2.480], [0.000, 2.480],
+  [0.000, 1.240], [0.378, 1.240], [0.390, 1.254], [0.391, 1.330],
+  [0.380, 1.450], [0.352, 1.575], [0.308, 1.690], [0.276, 1.780],
+  [0.280, 1.860], [0.300, 1.960], [0.315, 2.040], [0.326, 2.120],
+  [0.332, 2.170], [0.326, 2.225], [0.302, 2.268], [0.255, 2.302],
+  [0.198, 2.330], [0.160, 2.348], [0.148, 2.362], [0.142, 2.440],
+  [0.137, 2.490], [0.130, 2.500], [0.000, 2.500],
 ];
 
 // Radio del torso a una altura dada (interpolación lineal del perfil)
@@ -241,7 +241,7 @@ function radiusAt(y) {
 
 // Volumen del pecho en la parte delantera
 function bustOffset(x, y) {
-  const vy = Math.exp(-Math.pow((y - 1.99) / 0.1, 2));
+  const vy = Math.exp(-Math.pow((y - 1.98) / 0.1, 2));
   const vx = Math.exp(-Math.pow((Math.abs(x) - 0.13) / 0.085, 2));
   return 0.04 * vy * vx;
 }
@@ -294,8 +294,8 @@ function ringSeam(y, lift = 0.004) {
 }
 
 // Centro delantero y trasero
-verticalSeam(() => 0, 1.25, 2.33);
-verticalSeam(() => Math.PI, 1.25, 2.33);
+verticalSeam(() => 0, 1.25, 2.355);
+verticalSeam(() => Math.PI, 1.25, 2.355);
 // Costados
 verticalSeam(() => Math.PI / 2, 1.25, 2.22);
 verticalSeam(() => -Math.PI / 2, 1.25, 2.22);
@@ -312,21 +312,21 @@ const princessX = (y) => {
 });
 
 // Cuello y bajo
-ringSeam(2.336, 0.012);
+ringSeam(2.36, 0.02);
 ringSeam(1.247, 0.006);
 
 // --- Tapa del cuello y pomo ---
 addMesh(lathe([
-  v2(0, 2.475), v2(0.146, 2.475), v2(0.159, 2.486), v2(0.161, 2.5),
-  v2(0.153, 2.515), v2(0.112, 2.526), v2(0.062, 2.536), v2(0.046, 2.552),
-  v2(0.05, 2.585), v2(0.058, 2.6), v2(0.046, 2.624), v2(0.035, 2.64), v2(0, 2.64),
+  v2(0, 2.495), v2(0.146, 2.495), v2(0.159, 2.506), v2(0.161, 2.52),
+  v2(0.153, 2.535), v2(0.112, 2.546), v2(0.062, 2.556), v2(0.046, 2.572),
+  v2(0.05, 2.605), v2(0.058, 2.62), v2(0.046, 2.644), v2(0.035, 2.66), v2(0, 2.66),
 ], 64), wood, model);
 
 const knob = addMesh(new THREE.SphereGeometry(0.077, 48, 32), wood, model);
-knob.position.y = 2.705;
+knob.position.y = 2.725;
 knob.scale.y = 0.96;
 
-const MODEL_TOP = 2.79;
+const MODEL_TOP = 2.81;
 const MODEL_WIDTH = 0.78;
 
 // --- Suelo: solo recibe sombras ---
@@ -366,7 +366,7 @@ function frame() {
   const dist = visibleH / (2 * tanHalf);
 
   const centerY = MODEL_TOP / 2;
-  camera.position.set(0, centerY + 0.35, dist);
+  camera.position.set(0, centerY + 0.2, dist);
   camera.lookAt(0, centerY, 0);
 
   // Desplaza la imagen para centrarla en el hueco libre

@@ -205,6 +205,8 @@ body { overflow: hidden; }
   85%, 100% { transform: translateX(0); }
 }
 
+.fallback[hidden] { display: none; }
+
 .fallback {
   position: absolute;
   inset: 0;

@@ -407,9 +407,9 @@ function placeRing(x, y) {
 
 function resetGesture() {
   clearTimeout(gesture.timer);
-  if (gesture.id !== null && stage.hasPointerCapture(gesture.id)) {
-    stage.releasePointerCapture(gesture.id);
-  }
+  try {
+    if (gesture.id !== null && stage.hasPointerCapture(gesture.id)) stage.releasePointerCapture(gesture.id);
+  } catch (_) { /* nada que liberar */ }
   gesture.id = null;
   gesture.armed = false;
   stage.classList.remove('is-armed');
@@ -433,7 +433,7 @@ stage.addEventListener('pointerdown', (e) => {
   gesture.startY = e.clientY;
   gesture.lastT = performance.now();
   gesture.travelled = 0;
-  stage.setPointerCapture(e.pointerId);
+  try { stage.setPointerCapture(e.pointerId); } catch (_) { /* puntero sintético */ }
 
   placeRing(e.clientX, e.clientY);
   // reinicia la animación del anillo

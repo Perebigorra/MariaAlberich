@@ -578,7 +578,7 @@ function showPanel(target) {
       const img = panel.querySelector('.sheet-photo img');
       if (img) {
         img.loading = 'eager';
-        await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+        await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
       }
       void panel.offsetWidth;
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));

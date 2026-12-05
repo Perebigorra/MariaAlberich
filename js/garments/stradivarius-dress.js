@@ -15,8 +15,8 @@ import {
    - Aberturas laterales y espalda al aire hasta la cintura
    ========================================================= */
 
-const GREEN = '#178a48';
-const GREEN_DARK = '#0f6a36';
+const GREEN = '#127540';
+const GREEN_DARK = '#0b5a2f';
 
 /* ---------- Materiales ---------- */
 function solidMap() {
@@ -35,32 +35,32 @@ function satin({ map, alphaMap, bumpMap, side = THREE.FrontSide, color = 0xfffff
     bumpMap: bumpMap || null,
     bumpScale: 3,
     color,
-    roughness: 0.42,
+    roughness: 0.48,
     metalness: 0,
-    envMapIntensity: 0.8,
-    sheen: 0.6,
-    sheenRoughness: 0.35,
-    sheenColor: new THREE.Color(0x7fe0a8),
+    envMapIntensity: 0.65,
+    sheen: 0.4,
+    sheenRoughness: 0.4,
+    sheenColor: new THREE.Color(0x5cc48e),
     side,
   });
 }
 
 /* ---------- Copas fruncidas ---------- */
-const C_Y0 = 1.88;
-const C_Y1 = 2.08;
-const CUP_BOTTOM_FRONT = 1.895;
-const CUP_TOP_FRONT = 2.06;
+const C_Y0 = 1.87;
+const C_Y1 = 2.1;
+const CUP_BOTTOM_FRONT = 1.885;
+const CUP_TOP_FRONT = 2.085;
 const BACK_GAP = 0.11; // separación en el centro de la espalda (rad)
 
 // borde interior de la gota entre copas
-const keyholeX = (y) => 0.006 + 0.068 * Math.pow(Math.max(0, (y - CUP_BOTTOM_FRONT) / (CUP_TOP_FRONT - CUP_BOTTOM_FRONT)), 0.62);
-const cupTop = (a) => CUP_TOP_FRONT - 0.03 * Math.min(1, a / Math.PI);       // a = |phi|
+const keyholeX = (y) => 0.006 + 0.074 * Math.pow(Math.max(0, (y - CUP_BOTTOM_FRONT) / (CUP_TOP_FRONT - CUP_BOTTOM_FRONT)), 0.62);
+const cupTop = (a) => CUP_TOP_FRONT - 0.045 * Math.min(1, a / Math.PI);       // a = |phi|
 const cupBottom = (a) => CUP_BOTTOM_FRONT + 0.04 * Math.min(1, a / Math.PI);
 
 function cupProfile(y) {
-  const t = Math.min(1, Math.max(0, (y - 1.9) / 0.15));
-  const puff = 0.012 * Math.sin(Math.PI * t);
-  return { r: radiusAt(y) + 0.016 + puff };
+  const t = Math.min(1, Math.max(0, (y - 1.885) / 0.2));
+  const puff = 0.022 * Math.pow(Math.sin(Math.PI * t), 0.8);
+  return { r: radiusAt(y) + 0.014 + puff };
 }
 
 function paintCups() {
@@ -94,8 +94,8 @@ function paintCups() {
     region.closePath();
 
     // frunces: líneas que recorren la copa y se juntan en los extremos
-    for (let k = 1; k < 10; k++) {
-      const f = k / 10;
+    for (let k = 1; k < 8; k++) {
+      const f = k / 8;
       const line = [];
       for (let i = 0; i <= 50; i++) {
         const u = i / 50;
@@ -139,8 +139,8 @@ function paintCups() {
   k.fill(region);
 
   return {
-    color: paint(GREEN, 'rgba(0,40,15,0.35)', 'rgba(200,255,220,0.18)', 7),
-    bump: paint('#808080', '#3a3a3a', '#d8d8d8', 9),
+    color: paint(GREEN, 'rgba(0,35,15,0.2)', 'rgba(200,255,220,0.08)', 6),
+    bump: paint('#808080', '#4a4a4a', '#c4c4c4', 10),
     mask,
   };
 }
@@ -196,18 +196,18 @@ function paintBody() {
     ctx.save();
     ctx.clip(region);
     // pliegues que salen del frunce central
-    for (let k = -6; k <= 6; k++) {
+    for (let k = -4; k <= 4; k++) {
       if (k === 0) continue;
-      const a0 = (k / 6) * PANEL_HALF;
-      const a1 = (k / 6) * 1.25;
+      const a0 = (k / 4) * PANEL_HALF;
+      const a1 = (k / 4) * 1.15 + Math.sin(k * 2.3) * 0.08;
       ctx.beginPath();
       ctx.moveTo(m.px(a0), m.py(PANEL_TOP));
       ctx.quadraticCurveTo(m.px(a0 * 1.8), m.py(1.7), m.px(a1), m.py(1.15));
       ctx.strokeStyle = fold;
-      ctx.lineWidth = 10 - Math.abs(k);
+      ctx.lineWidth = 16 - Math.abs(k) * 2;
       ctx.stroke();
       ctx.strokeStyle = foldLight;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 5;
       ctx.stroke();
     }
     // caída de la espalda (cuello vuelto suave)
@@ -247,8 +247,8 @@ function paintBody() {
   k.fill(region);
 
   return {
-    color: paint(GREEN, 'rgba(0,45,18,0.22)', 'rgba(210,255,225,0.08)', GREEN_DARK),
-    bump: paint('#808080', '#5e5e5e', '#9a9a9a', '#9a9a9a'),
+    color: paint(GREEN, 'rgba(0,40,18,0.12)', 'rgba(210,255,225,0.04)', GREEN_DARK),
+    bump: paint('#808080', '#6a6a6a', '#929292', '#9a9a9a'),
     mask,
   };
 }
@@ -258,8 +258,8 @@ function strapCurve(side) {
   // puntos (phi, y, lift) que siguen la superficie del maniquí
   const s = side;
   const pts = [
-    [s * phiForX(0.07, 2.055), 2.055, 0.05],
-    [s * 0.12, 2.13, 0.05 + (s > 0 ? 0 : 0.02)],
+    [s * phiForX(0.078, 2.08), 2.08, 0.07],
+    [s * 0.1, 2.15, 0.05 + (s > 0 ? 0 : 0.02)],
     [-s * 0.02, 2.215, 0.05 + (s > 0 ? 0 : 0.03)],
     [-s * 0.45, 2.3, 0.06],
     [-s * 1.0, 2.352, 0.08],

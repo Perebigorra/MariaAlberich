@@ -171,3 +171,21 @@
 @media (max-height: 760px) and (min-width: 820px) {
   .sheet-visual { --visual-h: 30vh; }
 }
+
+/* ---------- Tamaño mayor en la landing (escritorio) ---------- */
+@media (min-width: 820px) {
+  .project-panel .sheet-cell { padding: 11px 16px; font-size: 15px; }
+  .project-panel .sheet-visual { --visual-h: min(44vh, 440px); }
+  .project-panel .sheet-head { padding: 18px 16px 16px; gap: 8px; }
+  .project-panel .sheet-title { font-size: clamp(34px, 3.4vw, 58px); }
+  .project-panel .sheet-sub { font-size: 15px; }
+  .project-panel .sheet-author { font-size: 15px; }
+  .project-panel .sheet-row--foot { padding: 12px 16px; }
+  .project-panel .sheet-cta { padding: 12px 22px; font-size: 15px; }
+}
+
+@media (min-width: 820px) and (max-height: 760px) {
+  .project-panel .sheet-visual { --visual-h: 34vh; }
+  .project-panel .sheet-cell { padding: 8px 14px; font-size: 14px; }
+  .project-panel .sheet-head { padding: 12px 14px; }
+}

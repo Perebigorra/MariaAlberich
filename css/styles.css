@@ -142,11 +142,11 @@ body { overflow: hidden; }
 
 /* ---------- Ficha del proyecto ---------- */
 .project-panel {
-  --panel-w: clamp(360px, 34vw, 500px);
+  --panel-w: clamp(420px, 41vw, 660px);
   position: absolute;
   z-index: 5;
-  top: var(--header-h);
-  bottom: 72px;
+  top: calc(var(--header-h) - 12px);
+  bottom: 40px;
   right: var(--pad-x);
   width: var(--panel-w);
   display: flex;

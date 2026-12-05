@@ -137,6 +137,7 @@ export const projectsData = [
           { src: 'images/projects/stradivarius-rgb/look10-front.jpg', alt: 'Look 10 photographed in a sunlit hall, front view.' },
           { src: 'images/projects/stradivarius-rgb/look10-back.jpg', alt: 'Look 10 from the back, showing the crossed strap and bow.' },
           { src: 'images/projects/stradivarius-rgb/look10-detail.jpg', alt: 'Close-up of the gathered bust pieces, crossed strap and covered buttons.', wide: true },
+          { src: 'images/projects/stradivarius-rgb/look10-clo3d.jpg', alt: 'CLO 3D renders of Look 10: front, three-quarter and back views.', caption: 'Look 10 in CLO 3D · front, three-quarter and back', wide: true },
           { src: 'images/projects/stradivarius-rgb/look2-platform.jpg', alt: 'Look 2 in blue on a train platform.', wide: true },
           { src: 'images/projects/stradivarius-rgb/look2-seated.jpg', alt: 'Look 2 seated on a stone bench.' },
           { src: 'images/projects/stradivarius-rgb/look2-render.jpg', alt: 'CLO 3D render of Look 2 against a red background.' },

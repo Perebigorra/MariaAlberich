@@ -14,7 +14,7 @@ body.page-project { overflow: auto; height: auto; }
 .project {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 var(--pad-x) 120px;
+  padding: 0 var(--pad-x) 120px max(var(--pad-x), 92px);
 }
 
 /* ---------- Portada ---------- */
@@ -22,20 +22,46 @@ body.page-project { overflow: auto; height: auto; }
   display: grid;
   grid-template-columns: 5fr 6fr;
   gap: clamp(32px, 6vw, 112px);
-  align-items: end;
+  align-items: start;
   padding: clamp(24px, 4vh, 48px) 0 clamp(48px, 8vh, 96px);
 }
 
-.back {
-  display: inline-block;
-  margin-bottom: clamp(32px, 8vh, 96px);
-  font-size: 14px;
-  color: var(--ink-soft);
+.p-hero-text { padding-top: 0; }
+
+/* Volver: fijo a la izquierda, no desaparece con el scroll */
+.back-fixed {
+  position: fixed;
+  z-index: 20;
+  left: clamp(14px, 1.6vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 10px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: var(--ink);
   text-decoration: none;
-  transition: color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
-.back:hover, .back:focus-visible { color: var(--ink); outline: none; }
+.back-arrow { font-size: 18px; line-height: 1; }
+
+.back-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.back-fixed:hover,
+.back-fixed:focus-visible { background: var(--ink); color: #fff; outline: none; }
 
 .p-num {
   margin: 0 0 10px;
@@ -323,7 +349,17 @@ body.page-project { overflow: auto; height: auto; }
 @media (max-width: 900px) {
   .p-hero { grid-template-columns: 1fr; }
   .p-cover { order: -1; }
-  .back { margin-bottom: 24px; }
+  .project { padding-left: var(--pad-x); }
+  /* en pantallas estrechas, botón en la esquina inferior izquierda */
+  .back-fixed {
+    top: auto;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    transform: none;
+    flex-direction: row;
+    padding: 10px 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  }
+  .back-label { writing-mode: horizontal-tb; transform: none; }
   .p-section { grid-template-columns: 1fr; }
   .p-section-head { position: static; }
 }

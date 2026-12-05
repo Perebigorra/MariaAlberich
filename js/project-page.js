@@ -69,10 +69,17 @@ function render() {
 
   document.title = `${project.title} — Maria Alberich`;
 
+  // botón de volver fijo a la izquierda, siempre visible
+  const back = document.createElement('a');
+  back.className = 'back-fixed';
+  back.href = `../?project=${project.slug}`;
+  back.innerHTML = '<span class="back-arrow" aria-hidden="true">&larr;</span><span class="back-label">Back</span>';
+  back.setAttribute('aria-label', 'Back to the dress form');
+  document.body.appendChild(back);
+
   main.innerHTML = `
     <section class="p-hero">
       <div class="p-hero-text">
-        <a class="back" href="../?project=${esc(project.slug)}"><span aria-hidden="true">&larr;</span> Back to the dress form</a>
         <p class="p-num">${esc(project.number)}</p>
         <h1 class="p-title">${esc(project.title)}</h1>
         <p class="p-subtitle">${esc(project.subtitle)}</p>

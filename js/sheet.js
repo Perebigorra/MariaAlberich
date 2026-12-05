@@ -1,7 +1,8 @@
 /*
   Portada de ficha técnica, inspirada en las fichas de la autora:
   cuadrícula de líneas finas y etiquetas en cursiva, con la foto real
-  junto al plano técnico (como las figuras de su PDF) y el premio como sello.
+  junto al plano técnico (como las figuras de su PDF).
+  En la landing solo lo esencial; en la página del proyecto, además tipo, premio y descripción.
   Se usa en la landing (panel lateral) y en la cabecera de cada proyecto.
 */
 
@@ -16,7 +17,6 @@ export function sheetHtml(p, { root = '', url = '', compact = false, description
   const photo = s.photo
     ? `<figure class="sheet-photo">
         <img src="${esc(root + s.photo.src)}" alt="${esc(s.photo.alt)}" loading="lazy" decoding="async"${s.photo.position ? ` style="object-position:${esc(s.photo.position)}"` : ''}>
-        ${known(s.award) ? `<span class="sheet-stamp" aria-label="Award: ${esc(s.award)}"><span>${esc(s.award)}</span></span>` : ''}
       </figure>`
     : '';
   const flats = s.flats
@@ -45,6 +45,12 @@ export function sheetHtml(p, { root = '', url = '', compact = false, description
         ${cell('Fabrics', s.fabrics)}
         ${cell('Techniques', s.techniques)}
       </div>
+
+      ${description && (known(s.type) || known(s.award)) ? `
+      <div class="sheet-row sheet-row--pair">
+        ${cell('Type', s.type)}
+        ${cell('Award', known(s.award) ? s.award : '—')}
+      </div>` : ''}
 
       ${description ? `<div class="sheet-row">${cell('Description', s.description, 'sheet-cell--text')}</div>` : ''}
 

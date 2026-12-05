@@ -558,6 +558,7 @@ function updateUi() {
 
 /* ---------- Ficha del proyecto ---------- */
 let panelFor = 0;
+let panelToken = 0;
 
 function panelHtml(p) {
   return sheetHtml(p, { root: '', url: p.url, compact: isCompact() });
@@ -568,8 +569,21 @@ function showPanel(target) {
   labelEl.classList.toggle('is-hidden', target > 0);
   if (target === panelFor) return;
   const open = target > 0;
-  const swap = () => {
-    if (open) panel.innerHTML = panelHtml(projects[target - 1]);
+  const token = ++panelToken;
+  const swap = async () => {
+    if (open) {
+      panel.innerHTML = panelHtml(projects[target - 1]);
+      // espera a que la foto esté lista y a que el navegador pinte el estado
+      // cerrado; si no, los elementos nuevos aparecen sin animación
+      const img = panel.querySelector('.sheet-photo img');
+      if (img) {
+        img.loading = 'eager';
+        await Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 800))]);
+      }
+      void panel.offsetWidth;
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    }
+    if (token !== panelToken) return; // otra petición más reciente manda
     panel.classList.toggle('is-open', open);
     panel.setAttribute('aria-hidden', open ? 'false' : 'true');
     panel.inert = !open;

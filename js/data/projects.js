@@ -18,7 +18,7 @@ export const projectsData = [
     subtitle: 'Brand collaboration · Stradivarius (Inditex)',
     year: '2022',
     summary:
-      'A capsule collection for Stradivarius that translates two codes of the digital screen — the chroma key and the RGB colour system — into clothing. Awarded third prize.',
+      'A capsule collection for Stradivarius that translates two codes of the digital screen — the chroma key and the RGB colour system — into clothing.',
     cover: {
       src: 'images/projects/stradivarius-rgb/cover.jpg',
       alt: 'Model in the green satin dress, reflected in a row of bathroom mirrors under fluorescent light.',

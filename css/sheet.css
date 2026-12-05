@@ -1,11 +1,12 @@
 /* =========================================================
    Portada de ficha técnica
-   Cuadrícula de líneas finas y etiquetas en cursiva, como las fichas
-   en PDF de la autora, con campos pensados para quien selecciona.
+   Cuadrícula de líneas finas y cursivas como las fichas de la autora.
+   Foto real + plano técnico; el premio como sello en el color del proyecto.
    ========================================================= */
 
 .sheet {
   --line: 1px solid var(--ink);
+  --accent: #111;
   border: var(--line);
   background: #fff;
   color: var(--ink);
@@ -26,8 +27,8 @@
 .sheet-row--pair .sheet-cell + .sheet-cell { border-left: var(--line); }
 
 .sheet-cell {
-  padding: 9px 12px;
-  font-size: 13px;
+  padding: 8px 12px;
+  font-size: 12.5px;
   font-style: italic;
   line-height: 1.4;
   font-variation-settings: "opsz" 12;
@@ -35,39 +36,112 @@
 
 .sheet-label { font-weight: 600; }
 .sheet-value { font-weight: 350; }
-
 .sheet-cell--text .sheet-value { font-size: 13.5px; }
+
+/* ---------- Foto + plano ---------- */
+.sheet-visual {
+  --visual-h: min(36vh, 330px);
+  grid-template-columns: 1fr;
+}
+
+.sheet-visual--pair { grid-template-columns: 11fr 9fr; }
+.sheet-visual--pair > * + * { border-left: var(--line); }
+
+.sheet-photo,
+.sheet-flats {
+  position: relative;
+  margin: 0;
+  height: var(--visual-h);
+  overflow: hidden;
+}
+
+.sheet-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  transform: scale(1.06);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sheet-flats {
+  display: grid;
+  place-items: center;
+  padding: 16px 14px;
+  background:
+    linear-gradient(#f1f1f1 1px, transparent 1px) 0 0 / 14px 14px,
+    linear-gradient(90deg, #f1f1f1 1px, transparent 1px) 0 0 / 14px 14px,
+    #fff;
+}
+
+.sheet-flats img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+/* Sello del premio */
+.sheet-stamp {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--accent);
+  transform: rotate(-12deg);
+  box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.9), inset 0 0 0 5px var(--accent);
+}
+
+.sheet-stamp span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.05;
+  text-align: center;
+  max-width: 54px;
+}
+
+/* ---------- Título ---------- */
+.sheet-head { padding: 14px 12px 12px; gap: 6px; }
 
 .sheet-title {
   margin: 0;
-  padding: 14px 12px 12px;
   font-family: var(--serif);
-  font-size: clamp(24px, 2.3vw, 36px);
+  font-size: clamp(28px, 2.6vw, 42px);
   font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  font-variation-settings: "opsz" 96;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  font-variation-settings: "opsz" 144;
 }
 
-.sheet-visual {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 18px 16px;
+.sheet-sub {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
-.sheet-visual img {
-  display: block;
-  max-width: 100%;
-  max-height: min(30vh, 300px);
-  object-fit: contain;
+.sheet-sub::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.05em;
 }
 
-/* foto en lugar de plano, cuando no hay plano técnico */
-.sheet-visual:not(.sheet-visual--flats) img {
-  max-height: min(26vh, 260px);
-}
-
+/* ---------- Pie ---------- */
 .sheet-row--foot {
   display: flex;
   justify-content: space-between;
@@ -76,31 +150,56 @@
   padding: 10px 12px;
 }
 
-.sheet-author {
-  font-size: 13px;
-  font-style: italic;
-}
+.sheet-author { font-size: 13px; font-style: italic; }
 
 .sheet-cta {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 16px;
+  padding: 10px 18px;
+  background: var(--ink);
   border: var(--line);
   font-family: var(--sans);
   font-size: 13px;
   letter-spacing: 0.04em;
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
 .sheet-cta:hover,
-.sheet-cta:focus-visible { background: var(--ink); color: #fff; outline: none; }
+.sheet-cta:focus-visible { background: #fff; color: var(--ink); outline: none; }
 
-/* Versión compacta (hoja inferior en móvil) */
+/* ---------- Entrada animada en la landing ---------- */
+.project-panel .sheet-photo img { clip-path: inset(100% 0 0 0); }
+.project-panel .sheet-flats img { opacity: 0; transform: translateY(8px); transition: opacity 0.6s ease 0.5s, transform 0.6s ease 0.5s; }
+.project-panel .sheet-stamp { opacity: 0; transform: rotate(-30deg) scale(0.6); transition: opacity 0.3s ease 0.8s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s; }
+
+.project-panel.is-open .sheet-photo img {
+  clip-path: inset(0 0 0 0);
+  transform: scale(1);
+  transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.2s, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+}
+.project-panel.is-open .sheet-flats img { opacity: 1; transform: none; }
+.project-panel.is-open .sheet-stamp { opacity: 1; transform: rotate(-12deg) scale(1); }
+
+
+/* ---------- Versión compacta (hoja inferior en móvil) ---------- */
+.sheet--compact .sheet-visual { --visual-h: 190px; }
 .sheet--compact .sheet-cell { padding: 7px 10px; font-size: 12px; }
-.sheet--compact .sheet-title { font-size: 22px; padding: 10px 10px 8px; }
-.sheet--compact .sheet-visual { padding: 10px; }
-.sheet--compact .sheet-visual img { max-height: 150px; }
+.sheet--compact .sheet-head { padding: 10px 10px 8px; }
+.sheet--compact .sheet-title { font-size: 26px; }
+.sheet--compact .sheet-stamp { width: 62px; height: 62px; top: 8px; left: 8px; }
+.sheet--compact .sheet-stamp span { font-size: 11px; }
 .sheet--compact .sheet-row--foot { padding: 8px 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-panel .sheet-photo img,
+  .project-panel .sheet-flats img,
+  .project-panel .sheet-stamp { transition: none !important; clip-path: none; opacity: 1; }
+}
+
+/* Pantallas bajas: menos alto para que quepa todo */
+@media (max-height: 760px) and (min-width: 820px) {
+  .sheet-visual { --visual-h: 30vh; }
+}

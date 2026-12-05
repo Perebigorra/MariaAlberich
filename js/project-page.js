@@ -87,7 +87,7 @@ function render() {
     </section>
 
     <section class="p-sheet" aria-label="Technical sheet">
-      ${sheetHtml(project, { root: ROOT, compact: false })}
+      ${sheetHtml(project, { root: ROOT, description: true })}
     </section>
 
     ${project.sections.map(sectionHtml).join('')}

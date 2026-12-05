@@ -25,6 +25,7 @@ export const projectsData = [
     },
 
     // Portada tipo ficha técnica (landing y cabecera del proyecto)
+    accent: '#2f9e4f',
     sheet: {
       season: '2022',
       reference: 'Look 10',
@@ -37,6 +38,10 @@ export const projectsData = [
       flats: {
         src: 'images/projects/stradivarius-rgb/flats.png',
         alt: 'Technical flat drawing of the dress, front and back.',
+      },
+      photo: {
+        src: 'images/projects/stradivarius-rgb/look10-front.jpg',
+        alt: 'Look 10 worn by a model in a sunlit hall.',
       },
     },
 
@@ -155,6 +160,7 @@ export const projectsData = [
       src: 'images/projects/emerald-corset/workshop.jpg',
       alt: 'Emerald satin corset laid on an ironing board, with gold rose appliqués and the gold braid being clipped to the hem.',
     },
+    accent: '#b8913f',
     sheet: {
       season: '—',
       reference: '—',
@@ -165,9 +171,9 @@ export const projectsData = [
       description:
         'Paneled corset with square neckline and wide straps. Gold guipure roses over the bust; every edge finished with gold jacquard braid.',
       flats: null,
-      image: {
-        src: 'images/projects/emerald-corset/workshop-thumb.jpg',
-        alt: 'The corset in the workshop.',
+      photo: {
+        src: 'images/projects/emerald-corset/worn.jpg',
+        alt: 'The finished corset, worn.',
       },
     },
     sections: [

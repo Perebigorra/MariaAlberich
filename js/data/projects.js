@@ -161,7 +161,7 @@ export const projectsData = [
     title: 'Vacances al Mar',
     subtitle: 'Final degree project · BA Fashion Design',
     year: '2023',
-    accent: '#b9bd1f',
+    accent: '#2f6db5',
     summary:
       'A speculative, satirical collection of inflatable garments for a future of rising seas — designed for the 1% who fuel the climate crisis and suffer it least. Aimed at the rich, but not the way they would like.',
     cover: {

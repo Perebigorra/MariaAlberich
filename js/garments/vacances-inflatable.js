@@ -159,11 +159,11 @@ function paintSuit() {
 }
 
 /* ---------- Babero con langosta ---------- */
-const B_Y0 = 1.58;
+const B_Y0 = 1.72;
 const B_Y1 = 2.38;
-const BIB_CY = 1.98;
-const BIB_RY = 0.36;
-const BIB_RPHI = 0.72;
+const BIB_CY = 2.07;
+const BIB_RY = 0.29;
+const BIB_RPHI = 0.6;
 
 const bibShape = (phi, y) => Math.pow(phi / BIB_RPHI, 2) + Math.pow((y - BIB_CY) / BIB_RY, 2);
 
@@ -245,7 +245,7 @@ function paintBib() {
   ctx.strokeStyle = '#1a1a1a';
   ctx.lineCap = 'round';
   ctx.lineWidth = 6;
-  [[-0.6, 2.13, -0.5, 1.98], [0.58, 2.12, 0.5, 1.97], [-0.42, 1.82, -0.3, 1.75], [0.43, 1.82, 0.32, 1.75]].forEach(([a, b, c2, d]) => {
+  [[-0.48, 2.18, -0.4, 2.06], [0.47, 2.17, 0.4, 2.05], [-0.33, 1.9, -0.24, 1.85], [0.34, 1.9, 0.25, 1.85]].forEach(([a, b, c2, d]) => {
     ctx.beginPath();
     ctx.moveTo(m.px(a), m.py(b));
     ctx.lineTo(m.px(c2), m.py(d));
@@ -269,8 +269,8 @@ function paintBib() {
   // langosta
   const { sx, sy } = m.scale(0, 2.0);
   ctx.save();
-  ctx.translate(m.px(0), m.py(1.95));
-  ctx.scale(sx * 1.3, -sy * 1.3);
+  ctx.translate(m.px(0), m.py(2.02));
+  ctx.scale(sx * 0.9, -sy * 0.9);
   lobster(ctx);
   ctx.restore();
 

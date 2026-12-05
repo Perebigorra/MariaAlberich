@@ -335,7 +335,7 @@ body.page-project { overflow: auto; height: auto; }
 }
 
 .specs--compact { margin: 6px 0 0; border-top: 1px solid #ddd9cf; max-width: none; }
-.specs--compact div { grid-template-columns: 6em 1fr; gap: 10px; padding: 8px 0; font-size: 13px; border-color: #ddd9cf; }
+.specs--compact div { grid-template-columns: 5.2em 1fr; gap: 8px; padding: 7px 0; font-size: 12.5px; line-height: 1.35; border-color: #ddd9cf; }
 
 /* Cita destacada */
 .pull-quote {

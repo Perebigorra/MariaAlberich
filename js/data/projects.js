@@ -165,26 +165,26 @@ export const projectsData = [
     summary:
       'A speculative, satirical collection of inflatable garments for a future of rising seas — designed for the 1% who fuel the climate crisis and suffer it least. Aimed at the rich, but not the way they would like.',
     cover: {
-      src: 'images/projects/vacances-al-mar/look9-cover.jpg',
-      alt: 'Look 9: model standing in the sea under a lime umbrella, wearing the inflatable yellow gala dress with its long train floating on the water.',
+      src: 'images/projects/vacances-al-mar/cover.jpg',
+      alt: 'Look 5: model biting a toy lobster, wearing the inflatable suit with the lobster bib, against a blue sky.',
     },
     sheet: {
       season: '2022/2023',
-      reference: 'Look 9',
+      reference: 'Look 5',
       type: 'Final degree project',
       award: '—',
       fabrics: 'Patent PVC (gavafol charol)',
       techniques: 'Heat sealing, 3D-printed valve base, UV LED print',
       description:
-        "An inflatable gala gown: a men's T-shirt pattern blown up into a long floating dress, printed with a hand-drawn yellow evening dress, diamonds and a golden rose, with an inflatable train that drags along the water.",
+        "Two inflatable pieces cut to the pattern of a men's T-shirt, joined at the shoulders and sides with plastic snap buttons, printed with a tailored suit and finished with an inflatable lobster bib.",
       flats: {
-        src: 'images/projects/vacances-al-mar/look9-illustration.png',
-        alt: 'Final illustration of Look 9: front of the gala dress with the rose, and the long train with a bow.',
+        src: 'images/projects/vacances-al-mar/flats.png',
+        alt: 'Pattern pieces of the inflatable front and back, with snap-button holes along the edges.',
       },
       photo: {
-        src: 'images/projects/vacances-al-mar/look9-cover.jpg',
-        alt: 'Look 9 worn by the sea, with umbrella and train.',
-        position: '50% 40%',
+        src: 'images/projects/vacances-al-mar/cover.jpg',
+        alt: 'Look 5 worn on location, with the lobster bib.',
+        position: '50% 35%',
       },
     },
     sections: [
@@ -201,6 +201,9 @@ export const projectsData = [
           { title: 'Design a speculative proposal', text: 'Fashion that makes people reflect on the problem instead of solving it.' },
           { title: 'Use humour to create debate', text: 'Make the viewer laugh first and think straight after.' },
           { title: 'Unmask the wealthy class', text: 'A social critique that mocks a lifestyle that is destroying the planet.' },
+        ],
+        media: [
+          { src: 'images/projects/vacances-al-mar/group.jpg', alt: 'Four models in Looks 5, 11, 7 and 9: the lobster suit, the bathrobe, the logo print and the yellow gala dress with its train.', caption: 'Looks 5, 11, 7 and 9', wide: true },
         ],
       },
       {
@@ -257,16 +260,36 @@ export const projectsData = [
         media: [
           { src: 'images/projects/vacances-al-mar/lineup.jpg', alt: 'Line-up of fifteen inflatable looks, front and back sketches.', caption: 'Line-up · first sketches', wide: true },
           { src: 'images/projects/vacances-al-mar/final-looks.jpg', alt: 'Final illustrations of the looks with accessories.', caption: 'Final looks and accessories', wide: true },
+          { src: 'images/projects/vacances-al-mar/clo3d-renders.jpg', alt: 'Four CLO 3D renders of a red inflatable garment from different angles.', caption: 'CLO 3D · first inflatable silhouettes', wide: true },
         ],
       },
       {
         id: 'process',
         title: 'Technical process',
         body: [
-          'How do you make an inflatable from scratch? Three things had to work at once: the material, the air-injection mechanism and the sealing technique. Weeks of home experiments followed, with few useful results — and the realisation that small test pieces fail where large ones hold, because the air pressure is different.',
-          'Material: vinyl has bright colours but a fabric back that will not seal; thin PVC from fabric shops burned; cut-up pool toys wrinkled too much; handmade latex tore. The answer was the thicker PVC used for pool inflatables, from El Comercial del Caucho in Sabadell.',
-          'Print: the flat pieces are printed at a photography company on a FUJIFILM Acuity Prime 30, UV ink cured with LED, on a 125 × 250 cm vacuum bed — the PVC held down with blue painter\'s tape, the only colour the printer does not burn.',
-          'Assembly: pattern taped to the PVC (pins would puncture it), two layers back to back, cut flush, then heat-sealed with an iron between sheets of baking paper — twice, with at least 5 cm of margin. Front and back join at the shoulders and sides with white plastic snap buttons; accessories with snaps or velcro.',
+          'How do you make an inflatable from scratch? Three things had to work at once: the material, the air mechanism and the sealing. Weeks of experiments followed — and one key discovery: small test pieces burst under pressures that large pieces hold.',
+        ],
+        list: [
+          {
+            title: 'Material',
+            text: 'Vinyl has bright colours but a fabric back that will not seal; thin PVC from fabric shops burned; cut-up pool toys wrinkled; handmade latex tore. The answer was the thicker PVC used for pool inflatables, from El Comercial del Caucho in Sabadell.',
+          },
+          {
+            title: 'Air mechanism',
+            text: 'Compressed CO₂ was ruled out for safety. The final valve is a bike-style valve on a cylindrical base 3D-printed in PLA, fixed inside before the two layers are sealed.',
+          },
+          {
+            title: 'Sealing',
+            text: 'After testing sealers, soldering irons, glue and a home-made heated wheel, the simplest tool won: an iron between sheets of baking paper, two passes, with at least 5 cm of margin.',
+          },
+          {
+            title: 'Print',
+            text: 'Each piece is drawn in Adobe Illustrator over the digital pattern and printed flat on a FUJIFILM Acuity Prime 30 (UV ink, LED curing), with the PVC vacuum-held and taped down.',
+          },
+          {
+            title: 'Assembly',
+            text: 'Pattern taped to the PVC (pins would puncture it), two layers back to back, cut flush and sealed. Front and back join at the shoulders and sides with white plastic snap buttons; accessories with snaps or velcro.',
+          },
         ],
         specs: [
           ['Material', 'Patent PVC (gavafol charol), 140 cm wide'],
@@ -277,15 +300,10 @@ export const projectsData = [
           ['Sealing', 'Iron + baking paper, two passes, 5 cm margin'],
         ],
         media: [
-          { src: 'images/projects/vacances-al-mar/process.jpg', alt: 'Collage of CLO 3D tests and physical inflatable prototypes in yellow and red.', caption: 'CLO 3D tests and sealing experiments', wide: true },
-          { src: 'images/projects/vacances-al-mar/memoria-valve.jpg', alt: 'Thesis spread: valve experiments with salvaged valves and the 3D-printed base.', caption: 'From the thesis · air-injection mechanism' },
-          { src: 'images/projects/vacances-al-mar/memoria-sealing.jpg', alt: 'Thesis spread: sealing tests with a machine and an iron on different plastics.', caption: 'From the thesis · sealing tests' },
-          { src: 'images/projects/vacances-al-mar/memoria-tape.jpg', alt: 'Thesis spread: heat-seal tape and glue tests.', caption: 'From the thesis · tape and glue tests' },
-          { src: 'images/projects/vacances-al-mar/memoria-print.jpg', alt: 'Thesis spread: UV LED printing on PVC.', caption: 'From the thesis · printing the PVC' },
-          { src: 'images/projects/vacances-al-mar/memoria-first-inflatable.jpg', alt: 'Thesis spread: first successful yellow inflatable.', caption: 'From the thesis · first successful inflatable' },
-          { src: 'images/projects/vacances-al-mar/memoria-first-print.jpg', alt: 'Thesis spread: first printed inflatable worn.', caption: 'From the thesis · first printed piece' },
-          { src: 'images/projects/vacances-al-mar/sheet-cover.jpg', alt: 'Technical sheet cover of Look 5.', caption: 'Technical sheet · Look 5' },
-          { src: 'images/projects/vacances-al-mar/sheet-process.jpg', alt: 'Technical sheet: sealing, snaps and valve placement.', caption: 'Sealing and valve' },
+          { src: 'images/projects/vacances-al-mar/clo3d-tests-1.jpg', alt: 'CLO 3D tests of yellow inflatable shapes on avatars.', caption: 'CLO 3D tests', wide: true },
+          { src: 'images/projects/vacances-al-mar/clo3d-tests-2.jpg', alt: 'More CLO 3D inflatable tests alongside physical prototypes.', caption: 'CLO 3D tests and physical prototypes', wide: true },
+          { src: 'images/projects/vacances-al-mar/valve-test-1.jpg', alt: 'Hand holding a sealed PVC sample with a valve.', caption: 'Valve test' },
+          { src: 'images/projects/vacances-al-mar/valve-test-2.jpg', alt: 'Valve heat-sealed into a white PVC sample.', caption: 'Sealed valve' },
         ],
       },
       {

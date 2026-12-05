@@ -13,15 +13,15 @@ import {
    - Babero hinchable con langosta, encima
    ========================================================= */
 
-const Y0 = 1.24;
+const Y0 = 0.94;
 const Y1 = 2.38;
-const DEPTH = 0.74;
+const DEPTH = 0.66;
 
 // silueta del hinchable: hombros anchos, cuerpo recto, bordes redondeados
 const OUTLINE = [
-  [2.38, 0.17], [2.365, 0.27], [2.335, 0.42], [2.29, 0.515], [2.22, 0.545],
-  [2.12, 0.535], [1.95, 0.505], [1.7, 0.5], [1.45, 0.51], [1.35, 0.5],
-  [1.29, 0.46], [1.255, 0.38], [1.24, 0.3],
+  [2.38, 0.17], [2.37, 0.3], [2.34, 0.5], [2.29, 0.64], [2.21, 0.7],
+  [2.08, 0.7], [1.85, 0.68], [1.55, 0.7], [1.3, 0.72], [1.12, 0.7],
+  [1.02, 0.6], [0.96, 0.46], [0.94, 0.34],
 ];
 
 function bodyRadius(phi, y) {
@@ -29,14 +29,14 @@ function bodyRadius(phi, y) {
   // costura sellada en los costados
   const side = Math.exp(-Math.pow((Math.abs(phi) - Math.PI / 2) / 0.09, 2));
   // ligera ondulación del plástico inflado
-  const puff = 0.006 * Math.sin(phi * 6 + y * 9) * Math.sin(Math.PI * (y - Y0) / (Y1 - Y0));
+  const puff = 0.022 * Math.sin(phi * 4 + y * 6) * Math.sin(Math.PI * (y - Y0) / (Y1 - Y0));
   return base * (1 - 0.055 * side) + puff;
 }
 
 // sisas: el patrón de camiseta deja salir los brazos entre hombro y costado
 const ARM_Y = 2.08;
 const ARM_H = 0.12;
-const ARM_W = 0.32;
+const ARM_W = 0.36;
 const inArmhole = (phi, y) =>
   Math.pow((Math.abs(phi) - Math.PI / 2) / ARM_W, 2) + Math.pow((y - ARM_Y) / ARM_H, 2) < 1;
 
@@ -103,7 +103,7 @@ function paintSuit() {
   // pantalón: bolsillos traseros y pliegues
   [-1, 1].forEach((s) => {
     path([[s * (Math.PI - 0.6), 1.42], [s * (Math.PI - 0.25), 1.42]], { close: false, width: 6 });
-    path([[s * 0.25, 1.44], [s * 0.2, 1.26]], { close: false, width: 3 });
+    path([[s * 0.25, 1.44], [s * 0.2, 1.0]], { close: false, width: 3 });
   });
   // espalda: costura central, canesú y pinzas
   path([[Math.PI - 0.002, 2.37], [Math.PI - 0.002, 1.48]], { close: false, width: 4 });
@@ -131,7 +131,7 @@ function paintSuit() {
 
   // botones a presión en los costados
   [-1, 1].forEach((s) => {
-    for (let y = 1.32; y < ARM_Y - ARM_H - 0.02; y += 0.065) {
+    for (let y = 1.02; y < ARM_Y - ARM_H - 0.02; y += 0.075) {
       const [x, yy] = P(s * Math.PI / 2, y);
       ctx.beginPath();
       ctx.arc(x, yy, 9, 0, TAU);
@@ -159,18 +159,18 @@ function paintSuit() {
 }
 
 /* ---------- Babero con langosta ---------- */
-const B_Y0 = 1.66;
+const B_Y0 = 1.58;
 const B_Y1 = 2.38;
-const BIB_CY = 2.0;
-const BIB_RY = 0.31;
-const BIB_RPHI = 0.78;
+const BIB_CY = 1.98;
+const BIB_RY = 0.36;
+const BIB_RPHI = 0.72;
 
 const bibShape = (phi, y) => Math.pow(phi / BIB_RPHI, 2) + Math.pow((y - BIB_CY) / BIB_RY, 2);
 
 function bibRadius(phi, y) {
   const e = Math.min(1, bibShape(phi, y));
-  const swell = 0.045 * Math.sqrt(Math.max(0, 1 - e)); // abombado en el centro
-  return lerpTable(OUTLINE, y) + 0.012 + swell;
+  const swell = 0.08 * Math.sqrt(Math.max(0, 1 - e)); // abombado en el centro
+  return lerpTable(OUTLINE, y) + 0.02 + swell;
 }
 
 function lobster(ctx, s) {

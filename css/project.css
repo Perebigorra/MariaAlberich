@@ -319,7 +319,7 @@ body.page-project { overflow: auto; height: auto; }
 
 .quotes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, 1fr);
   gap: 16px;
   margin-top: 28px;
 }
@@ -451,6 +451,10 @@ body.page-project { overflow: auto; height: auto; }
 }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .quotes { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 900px) {
   .p-hero { grid-template-columns: 1fr; }
   .p-cover { order: -1; }
@@ -472,6 +476,7 @@ body.page-project { overflow: auto; height: auto; }
 @media (max-width: 640px) {
   .page-project .site-header { height: 112px; }
   .media-grid { grid-template-columns: 1fr; }
+  .quotes { grid-template-columns: 1fr; }
   .sheet-row--meta { grid-template-columns: 1fr 1fr 1fr; }
   .sheet-row--pair { grid-template-columns: 1fr; }
   .sheet-row--pair .sheet-cell + .sheet-cell { border-left: 0; border-top: 1px solid var(--ink); }

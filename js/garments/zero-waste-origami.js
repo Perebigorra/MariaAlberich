@@ -70,14 +70,14 @@ function dressMask() {
 }
 
 /* ---------- Chaqueta con alas ---------- */
-const J_Y0 = 1.5;
+const J_Y0 = 1.32;
 const J_Y1 = 2.33;
-const WING = [[2.33, 0.03], [2.22, 0.12], [2.05, 0.24], [1.85, 0.3], [1.65, 0.27], [1.5, 0.2]];
+const WING = [[2.33, 0.03], [2.22, 0.16], [2.05, 0.36], [1.85, 0.44], [1.6, 0.36], [1.32, 0.16]];
 
 function jacketRadius(phi, y) {
   const base = radiusAt(Math.max(y, 1.3)) + 0.035;
   const side = Math.exp(-Math.pow((Math.abs(phi) - Math.PI / 2) / 0.75, 2));
-  return base + lerpTable(WING, y) * side;
+  return base + lerpTable(WING, y) * side + pleat(phi * 0.6, 0.03);
 }
 
 function jacketMask() {
@@ -94,8 +94,8 @@ function jacketMask() {
   k.moveTo(0, H);
   for (let i = 0; i <= 24; i++) {
     const phi = -Math.PI + (TAU * i) / 24;
-    const tip = i % 2 === 0 ? 0 : 0.14;
-    const sideLift = 0.1 * Math.pow(Math.cos(phi), 2);
+    const tip = i % 2 === 0 ? 0 : 0.16;
+    const sideLift = 0.3 * Math.pow(Math.cos(phi), 2);
     k.lineTo(m.px(phi), m.py(J_Y0 + tip + sideLift));
   }
   k.lineTo(W, H);
@@ -123,7 +123,7 @@ export function createZeroWasteOrigami({ renderer }) {
     color: new THREE.Color(TAFFETA),
     alphaMap: toTexture(alpha, { renderer }),
     alphaTest: 0.5,
-    roughness: 0.62,
+    roughness: 0.5,
     metalness: 0,
     flatShading: true,
     side: THREE.DoubleSide,
@@ -139,7 +139,7 @@ export function createZeroWasteOrigami({ renderer }) {
   const jacketMat = paper(jacketMask());
   applyDissolve(jacketMat, uniforms);
   group.add(new THREE.Mesh(
-    createSurface({ y0: J_Y0, y1: J_Y1, segU: 24, segV: 9, radius: jacketRadius, bust: false }),
+    createSurface({ y0: J_Y0, y1: J_Y1, segU: 24, segV: 11, radius: jacketRadius, bust: false }),
     jacketMat
   ));
 

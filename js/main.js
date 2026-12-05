@@ -392,10 +392,10 @@ let pending = null;     // índice hacia el que se está girando
 let anim = null;        // animación en curso
 let layoutT = 0;        // 0 = maniquí centrado, 1 = ficha abierta
 let layoutTarget = 0;
-let introOffset = reduceMotion ? 0 : -0.9;
+let introOffset = reduceMotion ? 0 : -0.45;
 let introStart = Infinity; // empieza cuando la presentación deja paso al render
 const introInner = document.getElementById('introInner');
-const INTRO_MS = 1600;
+const INTRO_MS = 1800;
 
 const drag = { id: null, startX: 0, startY: 0, startT: 0, lastX: 0, lastT: 0, velocity: 0, moved: 0 };
 
@@ -619,7 +619,8 @@ function tick() {
 
   if (introOffset !== 0) {
     const t = Math.min(1, Math.max(0, (now - introStart) / INTRO_MS));
-    introOffset = -0.9 * (1 - easeOutCubic(t));
+    const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // easeInOutCubic
+    introOffset = -0.45 * (1 - k);
     if (t >= 1) introOffset = 0;
   }
 
@@ -640,6 +641,9 @@ function tick() {
   const eased = layoutT * layoutT * (3 - 2 * layoutT);
   layoutCamera(eased);
   introInner.style.setProperty('--out', eased.toFixed(4));
+  // logo del header: oculto mientras el nombre se ve en la landing
+  const logoT = isCompact() ? (introDone ? 1 : 0) : Math.min(1, Math.max(0, (eased - 0.55) / 0.45));
+  document.body.style.setProperty('--logo', logoT.toFixed(3));
 
   applyReveals();
   model.rotation.y = theta + introOffset;
@@ -650,17 +654,47 @@ function tick() {
 
 renderer.compile(scene, camera);
 
-// Secuencia de entrada: nombre centrado, después se aparta y aparece el render.
-// Si se entra con un proyecto en la URL, se salta directamente al render.
-function revealRender() {
-  document.body.classList.remove('is-intro');
+// Secuencia de entrada (sin solapes):
+// 0 s nombre centrado → 0,9 s se desvanece → aparece a la izquierda → entra el render.
+// Si se entra con un proyecto en la URL, se va directo al render.
+const logoEl = document.querySelector('.logo');
+let introDone = false;
+let riseY = 0;
+
+function measureRise() {
+  const name = document.querySelector('.intro-name');
+  const prev = introInner.style.getPropertyValue('--out');
+  introInner.style.setProperty('--out', '0');
+  riseY = logoEl.getBoundingClientRect().top - name.getBoundingClientRect().top;
+  introInner.style.setProperty('--out', prev || '0');
+  introInner.style.setProperty('--rise', `${riseY}px`);
+}
+
+function startRender() {
   canvas.classList.add('is-ready');
-  introStart = performance.now() + 250;
+  introStart = performance.now() + 150;
+  introDone = true;
 }
+
+function runIntro() {
+  setTimeout(() => {
+    document.body.classList.add('is-intro-out');
+    setTimeout(() => {
+      document.body.classList.remove('is-intro');
+      measureRise();
+      requestAnimationFrame(() => document.body.classList.remove('is-intro-out'));
+      setTimeout(startRender, 450);
+    }, 320);
+  }, 900);
+}
+
 if (index > 0 || reduceMotion) {
-  revealRender();
-  introStart = performance.now() - INTRO_MS;
+  document.body.classList.remove('is-intro');
+  measureRise();
+  startRender();
+  if (index > 0) introStart = performance.now() - INTRO_MS;
 } else {
-  setTimeout(revealRender, 2300);
+  runIntro();
 }
+window.addEventListener('resize', () => { if (!document.body.classList.contains('is-intro')) measureRise(); });
 tick();

@@ -150,7 +150,7 @@ function frogCurves(y) {
   const curves = [];
   // cordón horizontal
   const main = [];
-  for (let i = 0; i <= 24; i++) main.push(onSurface(-0.11 + (0.22 * i) / 24, y));
+  for (let i = 0; i <= 30; i++) main.push(onSurface(-0.17 + (0.34 * i) / 30, y));
   curves.push(new THREE.CatmullRomCurve3(main));
   // tréboles en los extremos y lazada central
   const loop = (cx, cy, r) => {
@@ -162,10 +162,11 @@ function frogCurves(y) {
     return new THREE.CatmullRomCurve3(pts, true);
   };
   [-1, 1].forEach((s) => {
-    curves.push(loop(s * 0.128, y, 0.016));
-    curves.push(loop(s * 0.112, y + 0.024, 0.013));
-    curves.push(loop(s * 0.112, y - 0.024, 0.013));
-    curves.push(loop(s * 0.045, y, 0.012));
+    curves.push(loop(s * 0.196, y, 0.02));
+    curves.push(loop(s * 0.175, y + 0.028, 0.016));
+    curves.push(loop(s * 0.175, y - 0.028, 0.016));
+    curves.push(loop(s * 0.06, y, 0.014));
+    curves.push(loop(s * 0.11, y, 0.012));
   });
   return curves;
 }
@@ -290,17 +291,17 @@ export function createNapoleonQipao({ renderer }) {
   });
   cords.forEach((curve) => {
     const closed = curve.closed;
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, closed ? 48 : 120, 0.0045, 6, closed), goldMat));
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, closed ? 48 : 120, 0.006, 6, closed), goldMat));
   });
 
   // Botones dorados de los alamares
-  const btn = new THREE.InstancedMesh(new THREE.SphereGeometry(0.011, 14, 10), goldMat, 12);
+  const btn = new THREE.InstancedMesh(new THREE.SphereGeometry(0.013, 14, 10), goldMat, 12);
   const mtx = new THREE.Matrix4();
   const quat = new THREE.Quaternion();
   const sc = new THREE.Vector3(1, 1, 0.6);
   let n = 0;
   [2.16, 2.07, 1.98].forEach((y) => {
-    [-0.075, -0.02, 0.02, 0.075].forEach((x) => {
+    [-0.14, -0.025, 0.025, 0.14].forEach((x) => {
       mtx.compose(onSurface(x, y, 0.085), quat, sc);
       btn.setMatrixAt(n++, mtx);
     });

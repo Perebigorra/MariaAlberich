@@ -154,8 +154,11 @@ const PANEL_HALF = 0.17;  // ancho del frunce central (rad)
 const aLine = (y) => 0.3 + (1.92 - y) * 0.18;
 const bodyDepth = (y) => DEPTH + 0.08 * Math.min(1, Math.max(0, (1.4 - y) / 0.4));
 
+// máximo suave: evita una arista (y una banda de luz) donde el vuelo toca la cadera
+const softMax = (a, b, k = 0.04) => (a + b + Math.sqrt((a - b) * (a - b) + k * k)) / 2;
+
 function bodyProfile(y) {
-  const r = y >= 1.24 ? Math.max(radiusAt(y) + 0.012, aLine(y)) : aLine(y);
+  const r = y >= 1.24 ? softMax(radiusAt(y) + 0.012, aLine(y)) : softMax(0.39, aLine(y));
   return { r, depth: bodyDepth(y) };
 }
 

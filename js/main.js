@@ -20,6 +20,7 @@ const stage = document.getElementById('stage');
 const canvas = document.getElementById('scene');
 const dotsEl = document.getElementById('dots');
 const labelEl = document.getElementById('projectLabel');
+const noteEl = document.getElementById('renderNote');
 const header = document.querySelector('.site-header');
 
 /* =========================================================
@@ -183,6 +184,7 @@ function addMesh(geometry, material, parent) {
    Maniquí
    ========================================================= */
 const model = new THREE.Group();
+model.scale.set(0.86, 1, 0.9); // silueta más estilizada (afecta también a las prendas)
 scene.add(model);
 
 // --- Base de madera ---
@@ -280,7 +282,7 @@ knob.position.y = 2.725;
 knob.scale.y = 0.96;
 
 const MODEL_TOP = 2.81;
-const MODEL_WIDTH = 0.78;
+const MODEL_WIDTH = 0.78 * 0.86;
 
 // --- Suelo: solo recibe sombras ---
 const ground = new THREE.Mesh(
@@ -323,7 +325,7 @@ function regionFor(open) {
   const top = header.offsetHeight;
   if (!open) return { x0: 0, x1: viewW, y0: top, y1: viewH - 104 };
   if (isCompact()) {
-    return { x0: 0, x1: viewW, y0: top - 8, y1: viewH - panel.offsetHeight - 58 };
+    return { x0: 0, x1: viewW, y0: top - 8, y1: viewH - panel.offsetHeight - 80 };
   }
   const right = parseFloat(getComputedStyle(panel).right) || 0;
   return { x0: 0, x1: viewW - panel.offsetWidth - right, y0: top, y1: viewH - 72 };
@@ -567,6 +569,7 @@ function panelHtml(p) {
 function showPanel(target) {
   layoutTarget = target > 0 ? 1 : 0;
   labelEl.classList.toggle('is-hidden', target > 0);
+  noteEl.classList.toggle('is-visible', target > 0);
   if (target === panelFor) return;
   const open = target > 0;
   const token = ++panelToken;

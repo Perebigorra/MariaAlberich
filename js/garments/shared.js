@@ -206,3 +206,65 @@ export function createDissolveUniforms() {
     uEdge: { value: new THREE.Color(0xf2d58a) },
   };
 }
+
+/*
+  Superficie libre alrededor del maniquí: el radio puede variar con el
+  ángulo (prendas hinchables, piezas abombadas). radius(phi, y) y depth(y).
+*/
+export function createSurface({ y0, y1, segU = 192, segV = 120, radius, depth = () => DEPTH, bust = true }) {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  for (let j = 0; j <= segV; j++) {
+    const v = j / segV;
+    const y = y0 + (y1 - y0) * v;
+    const d = depth(y);
+    for (let i = 0; i <= segU; i++) {
+      const u = i / segU;
+      const phi = (u - 0.5) * TAU;
+      const r = radius(phi, y);
+      const x = Math.sin(phi) * r;
+      let z = Math.cos(phi) * r * d;
+      if (bust && z > 0) z += bustOffset(x, y);
+      positions.push(x, y, z);
+      uvs.push(u, v);
+    }
+  }
+  const row = segU + 1;
+  for (let j = 0; j < segV; j++) {
+    for (let i = 0; i < segU; i++) {
+      const a = j * row + i;
+      indices.push(a, a + 1, a + row, a + 1, a + row + 1, a + row);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setIndex(indices);
+  smoothSeam(geo);
+  return geo;
+}
+
+// Textura blanca mínima: las piezas de color liso la necesitan para el disolver
+export function solidMap() {
+  const c = makeCanvas(4, 4);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 4, 4);
+  return new THREE.CanvasTexture(c);
+}
+
+// Interpolación lineal de una tabla [[y, valor], ...] ordenada por y descendente o ascendente
+export function lerpTable(table, y) {
+  const t = table[0][0] < table[table.length - 1][0] ? table : [...table].reverse();
+  if (y <= t[0][0]) return t[0][1];
+  for (let i = 1; i < t.length; i++) {
+    if (y <= t[i][0]) {
+      const [y0, v0] = t[i - 1];
+      const [y1, v1] = t[i];
+      const k = (y - y0) / (y1 - y0);
+      return v0 + (v1 - v0) * (k * k * (3 - 2 * k));
+    }
+  }
+  return t[t.length - 1][1];
+}

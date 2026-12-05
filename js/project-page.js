@@ -1,5 +1,4 @@
 import { projectsData, findProject } from './data/projects.js';
-import { sheetHtml } from './sheet.js';
 
 /*
   Plantilla de página de proyecto.
@@ -93,9 +92,6 @@ function render() {
       </figure>
     </section>
 
-    <section class="p-sheet" aria-label="Technical sheet">
-      ${sheetHtml(project, { root: ROOT, description: true })}
-    </section>
 
     ${project.sections.map(sectionHtml).join('')}
 

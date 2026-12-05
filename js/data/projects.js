@@ -95,7 +95,8 @@ export const projectsData = [
         id: 'process',
         title: 'Technical process',
         body: [
-          'Look 10 was documented in a full technical sheet — flats, measurements, construction notes and fabrics & trims — for both the dress and the bag.',
+          'Looks 10 and 2 were documented in full technical sheets — flats, measurements, construction notes and fabrics & trims.',
+          'Look 2 combines a circular-knit crop top and cycling shorts joined with blind-anchor stitching, and a twill vest with red topstitching, snap buttons and an inner drawcord that gathers the waist.',
         ],
         specs: [
           ['Fabric', 'Green polyester satin crepe · 2 m'],
@@ -109,6 +110,10 @@ export const projectsData = [
           { src: 'images/projects/stradivarius-rgb/sheet-measurements.jpg', alt: 'Technical sheet: flats with measurements.', caption: 'Measurements' },
           { src: 'images/projects/stradivarius-rgb/sheet-construction.jpg', alt: 'Technical sheet: construction notes.', caption: 'Construction' },
           { src: 'images/projects/stradivarius-rgb/sheet-bag.jpg', alt: 'Technical sheet: construction of the mini drawstring bag.', caption: 'Mini bag · construction' },
+          { src: 'images/projects/stradivarius-rgb/sheet-look2-cover.jpg', alt: 'Technical sheet of Look 2: cover with front and back illustration.', caption: 'Look 2 · cover' },
+          { src: 'images/projects/stradivarius-rgb/sheet-look2-top.jpg', alt: 'Technical sheet of Look 2: crop top measurements.', caption: 'Look 2 · crop top, measurements' },
+          { src: 'images/projects/stradivarius-rgb/sheet-look2-vest.jpg', alt: 'Technical sheet of Look 2: vest measurements.', caption: 'Look 2 · vest, measurements' },
+          { src: 'images/projects/stradivarius-rgb/sheet-look2-vest-construction.jpg', alt: 'Technical sheet of Look 2: vest construction.', caption: 'Look 2 · vest, construction' },
         ],
       },
       {
@@ -151,8 +156,249 @@ export const projectsData = [
   },
 
   {
-    slug: 'emerald-corset',
+    slug: 'vacances-al-mar',
     number: '02',
+    title: 'Vacances al Mar',
+    subtitle: 'Final degree project',
+    year: '2023',
+    accent: '#2f6db5',
+    summary:
+      'A speculative, critical collection of inflatable garments for a future of rising seas — designed for the 1% who contribute most to the climate crisis and suffer it least.',
+    cover: {
+      src: 'images/projects/vacances-al-mar/cover.jpg',
+      alt: 'Model biting a toy lobster, wearing the inflatable suit print with the lobster bib, against a blue sky.',
+    },
+    sheet: {
+      season: '2022/2023',
+      reference: 'Look 5',
+      type: 'Final degree project',
+      award: '—',
+      fabrics: 'Patent PVC (gavafol charol)',
+      techniques: 'Heat sealing, 3D-printed valve base, UV LED print',
+      description:
+        "Two inflatable pieces cut to the pattern of a men's T-shirt, joined at the shoulders and sides with plastic snap buttons, printed with a tailored suit and finished with an inflatable bib.",
+      flats: {
+        src: 'images/projects/vacances-al-mar/flats.png',
+        alt: 'Pattern pieces of the inflatable front and back, with snap-button holes along the edges.',
+      },
+      photo: {
+        src: 'images/projects/vacances-al-mar/cover.jpg',
+        alt: 'Look 5 worn on location, with the lobster bib.',
+        position: '50% 35%',
+      },
+    },
+    sections: [
+      {
+        id: 'brief',
+        title: 'Brief',
+        body: [
+          'Final degree project, 2022/2023: a collection of fifteen looks, each conceived as an inflatable garment with its own printed graphic. Look 5 — a tailored suit print with a lobster bib — was produced in full.',
+        ],
+      },
+      {
+        id: 'concept',
+        title: 'Concept',
+        body: [
+          'The project starts from a personal concern for the planet and the consequences of climate change. It looks at the problem from the side of the wealthiest 1% — those who contribute most to environmental damage and, paradoxically, suffer it least.',
+          'It imagines a future shaped by rising sea levels. Clothing becomes an inflatable object that merges survival and ostentation: garments made to float, yet designed as if they were their finest evening wear — an ironic reflection on privilege and adaptation.',
+        ],
+        keywords: ['Climate crisis', 'Speculative design', 'Inflatables', 'Privilege', 'Irony'],
+      },
+      {
+        id: 'research',
+        title: 'Moodboard & references',
+        body: ['Inflatable fashion and art, luxury leisure and melting landscapes.'],
+        media: [
+          { src: 'images/projects/vacances-al-mar/moodboard.jpg', alt: 'Moodboard of inflatable fashion, beach leisure and icebergs.', wide: true },
+        ],
+      },
+      {
+        id: 'design',
+        title: 'Design development',
+        body: [
+          'Fifteen looks sketched as front-and-back inflatable silhouettes, then redrawn as final illustrations with their accessories.',
+          'Every print was designed by hand on a graphics tablet and finished in Adobe Illustrator — studying fashion also means moving between design disciplines.',
+        ],
+        media: [
+          { src: 'images/projects/vacances-al-mar/lineup.jpg', alt: 'Line-up of fifteen inflatable looks, front and back sketches.', caption: 'Line-up · first sketches', wide: true },
+          { src: 'images/projects/vacances-al-mar/final-looks.jpg', alt: 'Final illustrations of the looks with accessories.', caption: 'Final looks and accessories', wide: true },
+        ],
+      },
+      {
+        id: 'process',
+        title: 'Technical process',
+        body: [
+          'First digital tests in CLO 3D, then physical experiments sealing plastic with a heat press and a provisional valve.',
+          'The final pieces are cut flush, heat-sealed with an iron and joined with snap buttons placed 2 cm from the edge.',
+        ],
+        specs: [
+          ['Material', 'Patent PVC (gavafol charol), 140 cm wide · 6 m'],
+          ['Closures', '20 plastic snap buttons, 1.5 cm'],
+          ['Valves', 'Rubber & PVC, 20 mm'],
+          ['Valve base', '3D-printed PLA, 30 mm'],
+          ['Print', 'UV LED · FUJIFILM Acuity Prime 30'],
+        ],
+        media: [
+          { src: 'images/projects/vacances-al-mar/process.jpg', alt: 'Collage of CLO 3D tests and physical inflatable prototypes in yellow and red.', caption: 'CLO 3D tests and sealing experiments', wide: true },
+          { src: 'images/projects/vacances-al-mar/sheet-cover.jpg', alt: 'Technical sheet cover of Look 5.', caption: 'Technical sheet · cover' },
+          { src: 'images/projects/vacances-al-mar/sheet-measurements.jpg', alt: 'Technical sheet: measurements of the inflatable pieces.', caption: 'Measurements' },
+          { src: 'images/projects/vacances-al-mar/sheet-process.jpg', alt: 'Technical sheet: sealing, snaps and valve placement.', caption: 'Sealing and valve' },
+          { src: 'images/projects/vacances-al-mar/sheet-components.jpg', alt: 'Technical sheet: print components and Pantone colours.', caption: 'Print components' },
+          { src: 'images/projects/vacances-al-mar/sheet-bib.jpg', alt: 'Technical sheet: lobster bib components.', caption: 'Lobster bib' },
+        ],
+      },
+      {
+        id: 'challenges',
+        title: 'Challenges & solutions',
+        challenges: [
+          {
+            problem: 'Making an inflatable garment from scratch: materials, sealing systems and valves were all new, and many early tests failed.',
+            solution: 'After a long research process, patent PVC sealed with heat proved clean and reliable enough to wear.',
+          },
+          {
+            problem: 'The valve had to be airtight and look neat on a printed surface.',
+            solution: 'A 3D-printed base is glued inside the piece; a flat-tip soldering iron opens a hole through its centre for the valve, and only then are both layers sealed.',
+          },
+          {
+            problem: 'The front and back had to separate so the piece could be put on.',
+            solution: 'They join at the shoulders and sides with plastic snap buttons, 2 cm from the edge and evenly spaced.',
+          },
+        ],
+      },
+      {
+        id: 'result',
+        title: 'Result',
+        body: [
+          'Look 5: take away the bib and it is an ordinary suit. The bib adds the concept — eating lobster, once food for servants and children, today one of the most luxurious dishes there is.',
+        ],
+        media: [
+          { src: 'images/projects/vacances-al-mar/look5-full.jpg', alt: 'Look 5 full length on the rocks by the sea.' },
+          { src: 'images/projects/vacances-al-mar/look5-portrait.jpg', alt: 'Look 5 portrait, the model touching their lips.' },
+          { src: 'images/projects/vacances-al-mar/look5-eating.jpg', alt: 'Look 5 on the rocks, eating.' },
+          { src: 'images/projects/vacances-al-mar/look5-close.jpg', alt: 'Close portrait with the lobster bib.' },
+          { src: 'images/projects/vacances-al-mar/look5-lobster.jpg', alt: 'Model biting a toy lobster.' },
+        ],
+        credits: [
+          ['Photography', 'Álvaro Rubio (@rubiomateu)'],
+          ['Styling', 'Edevania Possamai (@edifashionstylist)'],
+          ['Make-up', 'Alejandra (@alejamakeup_)'],
+          ['Models', 'Alexander, Alba Sánchez, Clèlia Sala, Oriol Magro'],
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'napoleon-qipao',
+    number: '03',
+    title: 'Napoleon x Qipao',
+    subtitle: 'Pattern Cutting III · academic project',
+    year: '2020',
+    accent: '#c49a3a',
+    summary:
+      'A Napoleonic military jacket whose lining grows into a Chinese qipao: two garments and two traditions built as a single piece.',
+    cover: {
+      src: 'images/projects/napoleon-qipao/jacket-avatar.jpg',
+      alt: 'Illustration of the navy military jacket with gold frogging over the long qipao dress, front and back.',
+    },
+    sheet: {
+      season: '2020/2021',
+      reference: 'Models 001 + 002',
+      type: 'Pattern Cutting III',
+      award: '—',
+      fabrics: 'Navy cool wool, taffeta, triacetate',
+      techniques: 'Tailoring, hand-shaped gold cord frogging, piping',
+      description:
+        'A Napoleonic military jacket with tailored sleeves and a high mandarin collar, closed with Brandenburg frogging. Its lining extends and becomes a qipao dress.',
+      flats: {
+        src: 'images/projects/napoleon-qipao/flats.png',
+        alt: 'Technical flat drawing of the jacket, front and back.',
+      },
+      photo: {
+        src: 'images/projects/napoleon-qipao/jacket-front.jpg',
+        alt: 'Illustration of the jacket and dress worn, front view.',
+        position: '50% 18%',
+      },
+    },
+    sections: [
+      {
+        id: 'brief',
+        title: 'Brief',
+        body: [
+          'Academic project for the Pattern Cutting III course, 2020/2021. Two models documented in a full technical sheet: a jacket (001) and a dress (002).',
+        ],
+      },
+      {
+        id: 'concept',
+        title: 'Concept',
+        body: [
+          'The structure of a Napoleonic military jacket on the outside, and a qipao that grows out of its lining: one piece that holds two garments and two traditions.',
+        ],
+        keywords: ['Military tailoring', 'Qipao', 'Hybrid garment', 'Gold cord'],
+      },
+      {
+        id: 'design',
+        title: 'Design development',
+        body: [
+          'Jacket: navy cool wool, tailored sleeve, high mandarin collar, fifteen buttons and Brandenburg closures. Gold cord is shaped by hand along the buttoning and the whole outline, including collar and cuffs.',
+          'Dress: an imitation qipao cut from the jacket lining. The right front overlaps the left and closes with three Chinese knot buttons, with gold thread and cord details.',
+        ],
+        media: [
+          { src: 'images/projects/napoleon-qipao/flats.png', alt: 'Technical flat drawing of the jacket, front and back.', caption: 'Jacket · flats', wide: true },
+        ],
+      },
+      {
+        id: 'process',
+        title: 'Technical process',
+        specs: [
+          ['Shell', 'Navy cool wool (wool/polyester) · 2 m'],
+          ['Lining', 'Navy and blue-black cotton taffeta, black triacetate'],
+          ['Trim', 'Gold cord, 0.7 cm, shaped by hand'],
+          ['Buttons', '10 gold metal buttons, 2 cm · 3 Chinese knot buttons'],
+          ['Size', 'Women 38'],
+        ],
+        media: [
+          { src: 'images/projects/napoleon-qipao/jacket-measurements.jpg', alt: 'Technical sheet: jacket measurements.', caption: 'Jacket · measurements' },
+          { src: 'images/projects/napoleon-qipao/jacket-construction.jpg', alt: 'Technical sheet: jacket construction.', caption: 'Jacket · construction' },
+          { src: 'images/projects/napoleon-qipao/jacket-details.jpg', alt: 'Technical sheet: gold cord frogging details.', caption: 'Frogging details' },
+          { src: 'images/projects/napoleon-qipao/jacket-fabrics.jpg', alt: 'Technical sheet: fabrics and trims.', caption: 'Fabrics & trims' },
+          { src: 'images/projects/napoleon-qipao/dress-measurements.jpg', alt: 'Technical sheet: dress measurements.', caption: 'Dress · measurements' },
+          { src: 'images/projects/napoleon-qipao/dress-details.jpg', alt: 'Technical sheet: Chinese knot buttons and piping details.', caption: 'Dress · details' },
+        ],
+      },
+      {
+        id: 'challenges',
+        title: 'Challenges & solutions',
+        challenges: [
+          {
+            problem: 'Two garments in one: the jacket lining is also a dress.',
+            solution: 'The jacket seams stop at a marked limit and continue as interior seams of the dress. The collar is sewn last: its opening is used to pull the lining through and stitch each inner structure.',
+          },
+          {
+            problem: 'The gold frogging had to be shaped by hand and stay in place.',
+            solution: 'Each cord is shaped — 67 cm of cord becomes a 19 cm motif — and stitched by hand through every groove, catching only the front, never the lining or facing, then tacked on the reverse.',
+          },
+          {
+            problem: 'A sleeve whose lining shows on the outside.',
+            solution: 'Each sleeve combines the shell, two linings and a facing: the outer lining is folded, sewn to the inner lining and facing, and the facing finally to the sleeve.',
+          },
+        ],
+      },
+      {
+        id: 'result',
+        title: 'Result',
+        body: ['Final look illustrated on avatar: the jacket closed over the long qipao, and the dress on its own.'],
+        media: [
+          { src: 'images/projects/napoleon-qipao/jacket-avatar.jpg', alt: 'Jacket over the dress, front and back.', caption: 'Model 001 · jacket with dress' },
+          { src: 'images/projects/napoleon-qipao/dress-avatar.jpg', alt: 'Qipao dress on its own, front and back.', caption: 'Model 002 · qipao dress' },
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'emerald-corset',
+    number: '04',
     title: 'Emerald Corset',
     subtitle: 'Project details coming soon',
     year: '—',
@@ -162,7 +408,7 @@ export const projectsData = [
       src: 'images/projects/emerald-corset/workshop.jpg',
       alt: 'Emerald satin corset laid on an ironing board, with gold rose appliqués and the gold braid being clipped to the hem.',
     },
-    accent: '#b8913f',
+    accent: '#2e7d5b',
     sheet: {
       season: '—',
       reference: '—',

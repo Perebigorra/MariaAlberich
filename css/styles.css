@@ -190,6 +190,21 @@ body { overflow: hidden; }
 
 .dots { display: flex; gap: 4px; pointer-events: auto; }
 
+.render-note {
+  margin: -6px 0 0;
+  max-width: 34ch;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 12.5px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink-soft);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.render-note.is-visible { opacity: 1; }
+
 .dot {
   width: 28px;
   height: 28px;

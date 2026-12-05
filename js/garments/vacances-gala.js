@@ -238,8 +238,8 @@ function paintRose() {
 }
 
 /* ---------- Cola con lazo ---------- */
-const TRAIN_W = 0.62;
-const TRAIN_L = 1.15;
+const TRAIN_W = 0.8;
+const TRAIN_L = 1.2;
 
 function paintTrain() {
   const W = 512;
@@ -297,13 +297,13 @@ function trainGeometry() {
   for (let j = 0; j <= segZ; j++) {
     const t = j / segZ;
     // perfil: baja desde la espalda (y 0.3) hasta el suelo y se extiende detrás
-    const z = -0.34 - t * TRAIN_L;
-    const lift = Math.max(0, 0.3 * Math.pow(1 - t / 0.22, 2)) * (t < 0.22 ? 1 : 0);
+    const z = -0.3 - t * TRAIN_L;
+    const lift = t < 0.28 ? 0.55 * Math.pow(1 - t / 0.28, 2) : 0;
     const width = TRAIN_W * (0.7 + 0.3 * Math.min(1, t * 3)) * (t > 0.9 ? 1 - (t - 0.9) * 2.5 : 1);
     for (let i = 0; i <= segX; i++) {
       const s = i / segX;
       const x = (s - 0.5) * width;
-      const puff = 0.06 * Math.sin(Math.PI * s) * Math.sin(Math.PI * Math.min(1, t * 1.05 + 0.02));
+      const puff = 0.12 * Math.pow(Math.sin(Math.PI * s), 0.7) * Math.sin(Math.PI * Math.min(1, t * 1.05 + 0.02));
       pos.push(x, 0.012 + lift + puff, z);
       uv.push(s, 1 - t);
     }
@@ -358,9 +358,9 @@ export function createVacancesGala({ renderer }) {
   roseTex.wrapT = THREE.RepeatWrapping;
   const roseMat = pvc({ map: roseTex });
   applyDissolve(roseMat, uniforms);
-  const rose = new THREE.Mesh(new THREE.SphereGeometry(0.16, 40, 24), roseMat);
+  const rose = new THREE.Mesh(new THREE.SphereGeometry(0.21, 40, 24), roseMat);
   rose.scale.set(1, 1, 0.42);
-  const phiR = -0.62;
+  const phiR = -0.55;
   const rR = lerpTable(OUTLINE, 1.66) + 0.04;
   rose.position.set(Math.sin(phiR) * rR, 1.66, Math.cos(phiR) * rR * DEPTH);
   rose.rotation.y = phiR;

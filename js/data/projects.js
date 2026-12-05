@@ -159,32 +159,32 @@ export const projectsData = [
     slug: 'vacances-al-mar',
     number: '02',
     title: 'Vacances al Mar',
-    subtitle: 'Final degree project',
+    subtitle: 'Final degree project · BA Fashion Design',
     year: '2023',
-    accent: '#2f6db5',
+    accent: '#b9bd1f',
     summary:
-      'A speculative, critical collection of inflatable garments for a future of rising seas — designed for the 1% who contribute most to the climate crisis and suffer it least.',
+      'A speculative, satirical collection of inflatable garments for a future of rising seas — designed for the 1% who fuel the climate crisis and suffer it least. Aimed at the rich, but not the way they would like.',
     cover: {
-      src: 'images/projects/vacances-al-mar/cover.jpg',
-      alt: 'Model biting a toy lobster, wearing the inflatable suit print with the lobster bib, against a blue sky.',
+      src: 'images/projects/vacances-al-mar/look9-cover.jpg',
+      alt: 'Look 9: model standing in the sea under a lime umbrella, wearing the inflatable yellow gala dress with its long train floating on the water.',
     },
     sheet: {
       season: '2022/2023',
-      reference: 'Look 5',
+      reference: 'Look 9',
       type: 'Final degree project',
       award: '—',
       fabrics: 'Patent PVC (gavafol charol)',
       techniques: 'Heat sealing, 3D-printed valve base, UV LED print',
       description:
-        "Two inflatable pieces cut to the pattern of a men's T-shirt, joined at the shoulders and sides with plastic snap buttons, printed with a tailored suit and finished with an inflatable bib.",
+        "An inflatable gala gown: a men's T-shirt pattern blown up into a long floating dress, printed with a hand-drawn yellow evening dress, diamonds and a golden rose, with an inflatable train that drags along the water.",
       flats: {
-        src: 'images/projects/vacances-al-mar/flats.png',
-        alt: 'Pattern pieces of the inflatable front and back, with snap-button holes along the edges.',
+        src: 'images/projects/vacances-al-mar/look9-illustration.png',
+        alt: 'Final illustration of Look 9: front of the gala dress with the rose, and the long train with a bow.',
       },
       photo: {
-        src: 'images/projects/vacances-al-mar/cover.jpg',
-        alt: 'Look 5 worn on location, with the lobster bib.',
-        position: '50% 35%',
+        src: 'images/projects/vacances-al-mar/look9-cover.jpg',
+        alt: 'Look 9 worn by the sea, with umbrella and train.',
+        position: '50% 40%',
       },
     },
     sections: [
@@ -192,22 +192,57 @@ export const projectsData = [
         id: 'brief',
         title: 'Brief',
         body: [
-          'Final degree project, 2022/2023: a collection of fifteen looks, each conceived as an inflatable garment with its own printed graphic. Look 5 — a tailored suit print with a lobster bib — was produced in full.',
+          'Final degree project for the BA in Fashion Design, 2022/2023. A speculative collection of fifteen inflatable looks, seven of them produced and photographed by the sea.',
+          'It starts from one question: how will fashion adapt to the climate of the future — and for whom will it adapt?',
+        ],
+        list: [
+          { title: 'Use satire', text: 'Raise awareness of the biggest problem humanity faces today: climate change.' },
+          { title: 'Build a fictional but plausible future', text: 'Start from one of its main consequences, the rise in sea level.' },
+          { title: 'Design a speculative proposal', text: 'Fashion that makes people reflect on the problem instead of solving it.' },
+          { title: 'Use humour to create debate', text: 'Make the viewer laugh first and think straight after.' },
+          { title: 'Unmask the wealthy class', text: 'A social critique that mocks a lifestyle that is destroying the planet.' },
         ],
       },
       {
-        id: 'concept',
-        title: 'Concept',
+        id: 'message',
+        title: 'The message',
+        quote: {
+          text: 'When the rich sneeze, the poor wipe their noses.',
+          cite: 'Maria Alberich, project synopsis',
+        },
         body: [
-          'The project starts from a personal concern for the planet and the consequences of climate change. It looks at the problem from the side of the wealthiest 1% — those who contribute most to environmental damage and, paradoxically, suffer it least.',
-          'It imagines a future shaped by rising sea levels. Clothing becomes an inflatable object that merges survival and ostentation: garments made to float, yet designed as if they were their finest evening wear — an ironic reflection on privilege and adaptation.',
+          'Climate change is mainly driven by the wealthiest 1%: the biggest consumers of energy and goods, with an enormous individual carbon footprint. Paradoxically, they are the ones who suffer its consequences least — while the humblest, who contribute least, are the most vulnerable.',
+          'The project does not hide its anger. Society treats climate change as a tired topic, something to avoid like any debate that makes us uncomfortable with ourselves. Meanwhile, those who could afford to change the most fly a private jet to dinner, own several homes and live in permanent holidays — and that lifestyle is the one everybody admires. If we all lived like that, there would be no planet left.',
+          '"Vacances al mar" is the answer: the rich will survive whatever nature has in store, because they have the resources to adapt. So the collection dresses them for it — but as a satire.',
         ],
-        keywords: ['Climate crisis', 'Speculative design', 'Inflatables', 'Privilege', 'Irony'],
+        keywords: ['Climate crisis', 'Speculative design', 'Critical design', 'Satire', 'Class critique', 'Inflatables'],
+      },
+      {
+        id: 'context',
+        title: 'Research',
+        body: [
+          'To speculate about a plausible future, you first have to understand the present. The theoretical research looks at melting polar ice, rising sea levels, capitalism and the lifestyle of the wealthy class.',
+        ],
+        stats: [
+          { value: '~20 cm', label: 'Sea-level rise since 1900' },
+          { value: '60–110 cm', label: 'Possible rise by 2100, depending on emissions (IPCC, 2019)' },
+          { value: '3 m', label: 'Rise if the vulnerable ice of Pine Island and Thwaites collapsed' },
+          { value: '2030–2050', label: 'Forecast for the first ice-free September in the Arctic' },
+        ],
+        quotes: [
+          { text: 'Larsen B, an Antarctic ice shelf the size of Luxembourg, broke up and disappeared in 2002.' },
+          { text: 'Pacific islands are already being evacuated to New Zealand: those who pollute least are the first to suffer.' },
+          { text: 'Capitalism and climate change are not compatible in their current form — profit first, the planet later.' },
+          { text: 'In The Simpsons, Lisa is prescribed "Ignoritol" and sees smiley faces in a felled forest: a society that prefers not to know.' },
+        ],
       },
       {
         id: 'research',
         title: 'Moodboard & references',
-        body: ['Inflatable fashion and art, luxury leisure and melting landscapes.'],
+        body: [
+          'Conceptual references: Cristina Martínez\'s climate-fiction story "Vacaciones en el mar", where Spain floods and people save up to live on an eternal luxury cruise; The Day After Tomorrow, the film that started it all; Dunne & Raby\'s speculative design; Gray Malin\'s "Antarctica", with pool floats and a VIP rope among the icebergs; and the satire of Don\'t Look Up and The White Lotus — the latter, the exact target this collection dresses.',
+          'Aesthetic references: Marco Argüello, Yosigo, Tadao Cern\'s Comfort Zone, Martin Parr\'s Benidorm, Bambi no Muere, Fredrik Tjærandsen, San Kim, Yoshiki Kishinuma and the Water Walk of 1969.',
+        ],
         media: [
           { src: 'images/projects/vacances-al-mar/moodboard.jpg', alt: 'Moodboard of inflatable fashion, beach leisure and icebergs.', wide: true },
         ],
@@ -216,8 +251,8 @@ export const projectsData = [
         id: 'design',
         title: 'Design development',
         body: [
-          'Fifteen looks sketched as front-and-back inflatable silhouettes, then redrawn as final illustrations with their accessories.',
-          'Every print was designed by hand on a graphics tablet and finished in Adobe Illustrator — studying fashion also means moving between design disciplines.',
+          'Designing took much longer than expected: the technique conditions the design. Without knowing how to make an inflatable, the collection could not be drawn freely — so the process became three steps: make an inflatable, research pattern cutting within its limits, and create the prints.',
+          'After the first tutorial, the tutors suggested a much simpler pattern — a men\'s sleeveless T-shirt, exaggerated to 113 × 90.5 cm — and moving the design into the print. Each print illustrates the clothing the wealthy class wears for its everyday holiday rituals, drawn on purpose in a rough, irregular hand.',
         ],
         media: [
           { src: 'images/projects/vacances-al-mar/lineup.jpg', alt: 'Line-up of fifteen inflatable looks, front and back sketches.', caption: 'Line-up · first sketches', wide: true },
@@ -228,23 +263,29 @@ export const projectsData = [
         id: 'process',
         title: 'Technical process',
         body: [
-          'First digital tests in CLO 3D, then physical experiments sealing plastic with a heat press and a provisional valve.',
-          'The final pieces are cut flush, heat-sealed with an iron and joined with snap buttons placed 2 cm from the edge.',
+          'How do you make an inflatable from scratch? Three things had to work at once: the material, the air-injection mechanism and the sealing technique. Weeks of home experiments followed, with few useful results — and the realisation that small test pieces fail where large ones hold, because the air pressure is different.',
+          'Material: vinyl has bright colours but a fabric back that will not seal; thin PVC from fabric shops burned; cut-up pool toys wrinkled too much; handmade latex tore. The answer was the thicker PVC used for pool inflatables, from El Comercial del Caucho in Sabadell.',
+          'Print: the flat pieces are printed at a photography company on a FUJIFILM Acuity Prime 30, UV ink cured with LED, on a 125 × 250 cm vacuum bed — the PVC held down with blue painter\'s tape, the only colour the printer does not burn.',
+          'Assembly: pattern taped to the PVC (pins would puncture it), two layers back to back, cut flush, then heat-sealed with an iron between sheets of baking paper — twice, with at least 5 cm of margin. Front and back join at the shoulders and sides with white plastic snap buttons; accessories with snaps or velcro.',
         ],
         specs: [
-          ['Material', 'Patent PVC (gavafol charol), 140 cm wide · 6 m'],
-          ['Closures', '20 plastic snap buttons, 1.5 cm'],
-          ['Valves', 'Rubber & PVC, 20 mm'],
-          ['Valve base', '3D-printed PLA, 30 mm'],
+          ['Material', 'Patent PVC (gavafol charol), 140 cm wide'],
+          ['Base pattern', "Exaggerated men's sleeveless T-shirt, 113 × 90.5 cm"],
+          ['Closures', 'White plastic snap buttons, 1.5 cm'],
+          ['Valves', 'Rubber & PVC, 20 mm, on a 3D-printed PLA base'],
           ['Print', 'UV LED · FUJIFILM Acuity Prime 30'],
+          ['Sealing', 'Iron + baking paper, two passes, 5 cm margin'],
         ],
         media: [
           { src: 'images/projects/vacances-al-mar/process.jpg', alt: 'Collage of CLO 3D tests and physical inflatable prototypes in yellow and red.', caption: 'CLO 3D tests and sealing experiments', wide: true },
-          { src: 'images/projects/vacances-al-mar/sheet-cover.jpg', alt: 'Technical sheet cover of Look 5.', caption: 'Technical sheet · cover' },
-          { src: 'images/projects/vacances-al-mar/sheet-measurements.jpg', alt: 'Technical sheet: measurements of the inflatable pieces.', caption: 'Measurements' },
+          { src: 'images/projects/vacances-al-mar/memoria-valve.jpg', alt: 'Thesis spread: valve experiments with salvaged valves and the 3D-printed base.', caption: 'From the thesis · air-injection mechanism' },
+          { src: 'images/projects/vacances-al-mar/memoria-sealing.jpg', alt: 'Thesis spread: sealing tests with a machine and an iron on different plastics.', caption: 'From the thesis · sealing tests' },
+          { src: 'images/projects/vacances-al-mar/memoria-tape.jpg', alt: 'Thesis spread: heat-seal tape and glue tests.', caption: 'From the thesis · tape and glue tests' },
+          { src: 'images/projects/vacances-al-mar/memoria-print.jpg', alt: 'Thesis spread: UV LED printing on PVC.', caption: 'From the thesis · printing the PVC' },
+          { src: 'images/projects/vacances-al-mar/memoria-first-inflatable.jpg', alt: 'Thesis spread: first successful yellow inflatable.', caption: 'From the thesis · first successful inflatable' },
+          { src: 'images/projects/vacances-al-mar/memoria-first-print.jpg', alt: 'Thesis spread: first printed inflatable worn.', caption: 'From the thesis · first printed piece' },
+          { src: 'images/projects/vacances-al-mar/sheet-cover.jpg', alt: 'Technical sheet cover of Look 5.', caption: 'Technical sheet · Look 5' },
           { src: 'images/projects/vacances-al-mar/sheet-process.jpg', alt: 'Technical sheet: sealing, snaps and valve placement.', caption: 'Sealing and valve' },
-          { src: 'images/projects/vacances-al-mar/sheet-components.jpg', alt: 'Technical sheet: print components and Pantone colours.', caption: 'Print components' },
-          { src: 'images/projects/vacances-al-mar/sheet-bib.jpg', alt: 'Technical sheet: lobster bib components.', caption: 'Lobster bib' },
         ],
       },
       {
@@ -252,16 +293,29 @@ export const projectsData = [
         title: 'Challenges & solutions',
         challenges: [
           {
-            problem: 'Making an inflatable garment from scratch: materials, sealing systems and valves were all new, and many early tests failed.',
-            solution: 'After a long research process, patent PVC sealed with heat proved clean and reliable enough to wear.',
+            problem: 'Inflating the garment: compressed-air capsules were the first idea.',
+            solution: 'A specialist at Náutica y Seguridad Marítima advised against it: CO₂ capsules freeze on release and need certified, perfectly sealed materials. The project switched to air under pressure, with a valve.',
           },
           {
-            problem: 'The valve had to be airtight and look neat on a printed surface.',
-            solution: 'A 3D-printed base is glued inside the piece; a flat-tip soldering iron opens a hole through its centre for the valve, and only then are both layers sealed.',
+            problem: 'Loose valves were impossible to buy — the only supplier sold a minimum of 10,000 units.',
+            solution: 'Valves were cut from pool floats and tested in four different ways: re-sealing around them, cut-out patches, heat-seal tape and PVC glue. Glue finally welded them airtight.',
           },
           {
-            problem: 'The front and back had to separate so the piece could be put on.',
-            solution: 'They join at the shoulders and sides with plastic snap buttons, 2 cm from the edge and evenly spaced.',
+            problem: 'The valve worked, but looked crude — and the tutors wanted it visible.',
+            solution: 'A bike-style valve on a cylindrical base 3D-printed in PLA by her father: glued inside with the iron, a hole opened with a flat-tip soldering iron, the PVC dilated with a heat gun and the valve pushed through. Clean and professional.',
+          },
+          {
+            problem: 'Sealing was the hardest part — she nearly changed concept. A bag sealer made jagged teeth; a semi-industrial sealer from a hardware shop burned one side; a soldering iron went through the PVC; glue left wrinkles and leaks.',
+            solution: 'Her father even built a heated rolling wheel from Coca-Cola can aluminium. In the end the simplest tool won: an iron with baking paper, two passes and a 5 cm margin, which suits the simple T-shirt pattern.',
+            learning: 'Test at full scale: small samples burst under pressures that large pieces hold.',
+          },
+          {
+            problem: 'An elaborate first fitting inflatable added nothing to the concept.',
+            solution: 'The tutors proposed a much simpler pattern and moving the design to the print — a relief that unlocked the collection.',
+          },
+          {
+            problem: 'Printing metres of PVC seemed impossible to outsource.',
+            solution: 'A photography company printed it on a UV LED flatbed, with the material vacuum-held and taped down in blue so the printer would not burn it.',
           },
         ],
       },
@@ -269,14 +323,79 @@ export const projectsData = [
         id: 'result',
         title: 'Result',
         body: [
-          'Look 5: take away the bib and it is an ordinary suit. The bib adds the concept — eating lobster, once food for servants and children, today one of the most luxurious dishes there is.',
+          'Seven looks produced and photographed by the sea. Each one mocks a holiday ritual of the wealthy class, and each comes with its own satirical advert.',
         ],
-        media: [
-          { src: 'images/projects/vacances-al-mar/look5-full.jpg', alt: 'Look 5 full length on the rocks by the sea.' },
-          { src: 'images/projects/vacances-al-mar/look5-portrait.jpg', alt: 'Look 5 portrait, the model touching their lips.' },
-          { src: 'images/projects/vacances-al-mar/look5-eating.jpg', alt: 'Look 5 on the rocks, eating.' },
-          { src: 'images/projects/vacances-al-mar/look5-close.jpg', alt: 'Close portrait with the lobster bib.' },
-          { src: 'images/projects/vacances-al-mar/look5-lobster.jpg', alt: 'Model biting a toy lobster.' },
+        looks: [
+          {
+            name: 'Look 9',
+            title: 'The gala dress',
+            text: 'Fashion could do good, but it often becomes a tool to show off wealth. A gala dress you will only wear once — repeating it would ruin your reputation — while the world stops to admire you.',
+            ad: '"Illustrated with diamonds, a girl\'s best friend. Colour customisable."',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look9-0.jpg', alt: 'Look 9 on the rocks with the lime umbrella and the train.' },
+              { src: 'images/projects/vacances-al-mar/look9-3.jpg', alt: 'Look 9 portrait under the umbrella.' },
+            ],
+          },
+          {
+            name: 'Look 5',
+            title: 'The lobster bib',
+            text: 'Take away the bib and it is an ordinary suit. Lobster — once food for servants and children, now one of the most luxurious dishes — for breakfast, lunch and dinner. Selfish with the planet, why not with the lobsters too?',
+            ad: '"Book now and eat lobster every day — plus a free stain remover for the bib."',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look5-full.jpg', alt: 'Look 5 full length on the rocks by the sea.' },
+              { src: 'images/projects/vacances-al-mar/look5-lobster.jpg', alt: 'Model biting a toy lobster.' },
+            ],
+          },
+          {
+            name: 'Look 15',
+            title: 'The football kit',
+            text: 'Every four years football reminds us the world revolves around it. Barça — the home team, somehow broke — and the new kit fans must buy every season for life to make sense.',
+            ad: '"Float and splash like a true culer. Més que un club."',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look15-0.jpg', alt: 'Look 15, the inflatable Barça kit, on the rocks.' },
+              { src: 'images/projects/vacances-al-mar/look15-3.jpg', alt: 'Look 15 close-up.' },
+            ],
+          },
+          {
+            name: 'Look 11',
+            title: 'The bathrobe',
+            text: 'All the money in the world, but if you are not attractive, who cares? A monogrammed bathrobe for endless hours at spas, beauty salons and cosmetic-surgery clinics — "drop-dead gorgeous".',
+            ad: '"Personalise your robe and get 50% off every spa in the new world."',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look11-0.jpg', alt: 'Look 11, the inflatable bathrobe, on the rocks.' },
+              { src: 'images/projects/vacances-al-mar/look11-3.jpg', alt: 'Look 11 portrait with face mask.' },
+            ],
+          },
+          {
+            name: 'Look 13',
+            title: 'The rich man\'s body',
+            text: 'A man with money to spare does not need to look after himself: society will accept him with a belly and white hair. A life of endless holidays without lifting a finger.',
+            ad: '"That\'s the dream!"',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look13-0.jpg', alt: 'Look 13 on the beach next to a parasol.' },
+              { src: 'images/projects/vacances-al-mar/look13-3.jpg', alt: 'Look 13 portrait.' },
+            ],
+          },
+          {
+            name: 'Look 7',
+            title: 'Logomania',
+            text: 'Why buy something if nobody can see the brand or how much you spent? The logo must show — and if the whole print is made of it, even better.',
+            ad: '"Simple but stylish. Nothing but swag in your atmosphere."',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look7-0.jpg', alt: 'Look 7, the logo-print inflatable, on the beach.' },
+              { src: 'images/projects/vacances-al-mar/look7-3.jpg', alt: 'Look 7 portrait with sunglasses.' },
+            ],
+          },
+          {
+            name: 'Looks 8 & 8.1',
+            title: 'Animal print',
+            text: 'Our skin bores us, so we wear wild animals in unnatural colours. Once, killing thirty bison for a coat meant power. In the future, these prints will be all that is left of the animals we drove extinct.',
+            ad: '"Your wild soul, in a bikini."',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look8-0.jpg', alt: 'Looks 8 and 8.1, the animal-print bikinis, on the sand.' },
+              { src: 'images/projects/vacances-al-mar/look8-2.jpg', alt: 'Looks 8 and 8.1 close-up.' },
+            ],
+          },
         ],
         credits: [
           ['Photography', 'Álvaro Rubio (@rubiomateu)'],

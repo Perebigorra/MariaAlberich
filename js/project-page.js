@@ -28,13 +28,21 @@ function mediaHtml(items = []) {
 function sectionHtml(s, i) {
   const n = String(i + 1).padStart(2, '0');
   return `
-    <section class="p-section" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-title">
+    <section class="p-section" style="--accent:${esc(project.accent || '#111')}" id="${esc(s.id)}" aria-labelledby="${esc(s.id)}-title">
       <header class="p-section-head">
         <p class="p-section-num">${n}</p>
         <h2 class="p-section-title" id="${esc(s.id)}-title">${esc(s.title)}</h2>
       </header>
       <div class="p-section-body">
+        ${s.quote ? `<blockquote class="pull-quote"><p>${esc(s.quote.text)}</p>${s.quote.cite ? `<cite>${esc(s.quote.cite)}</cite>` : ''}</blockquote>` : ''}
+
         ${(s.body || []).map((p) => `<p>${esc(p)}</p>`).join('')}
+
+        ${s.stats ? `<dl class="stats">${s.stats.map((st) => `<div><dt>${esc(st.value)}</dt><dd>${esc(st.label)}</dd></div>`).join('')}</dl>` : ''}
+
+        ${s.list ? `<ol class="item-list">${s.list.map((it) => `<li><p class="item-title">${esc(it.title)}</p>${it.text ? `<p class="item-text">${esc(it.text)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+
+        ${s.quotes ? `<div class="quotes">${s.quotes.map((q) => `<blockquote class="small-quote"><p>${esc(q.text)}</p>${q.cite ? `<cite>${esc(q.cite)}</cite>` : ''}</blockquote>`).join('')}</div>` : ''}
 
         ${s.keywords ? `<ul class="keywords" aria-label="Keywords">${s.keywords.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : ''}
 
@@ -51,6 +59,17 @@ function sectionHtml(s, i) {
           </li>`).join('')}</ol>` : ''}
 
         ${mediaHtml(s.media)}
+
+        ${s.looks ? `<div class="looks">${s.looks.map((l) => `
+          <article class="look">
+            <header class="look-head">
+              <p class="look-num">${esc(l.name)}</p>
+              <h3 class="look-title">${esc(l.title)}</h3>
+            </header>
+            <p class="look-text">${esc(l.text)}</p>
+            ${l.ad ? `<p class="look-ad">${esc(l.ad)}</p>` : ''}
+            ${mediaHtml(l.media)}
+          </article>`).join('')}</div>` : ''}
 
         ${s.credits ? `<dl class="credits">${s.credits.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
       </div>

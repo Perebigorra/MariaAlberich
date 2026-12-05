@@ -292,6 +292,111 @@ body.page-project { overflow: auto; height: auto; }
   color: var(--ink-soft);
 }
 
+/* Cita destacada */
+.pull-quote {
+  margin: 0 0 32px;
+  padding: 0 0 0 22px;
+  border-left: 3px solid var(--accent, var(--ink));
+  max-width: 34ch;
+}
+
+.pull-quote p {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.4vw, 36px);
+  line-height: 1.2;
+  font-weight: 400;
+}
+
+.pull-quote cite, .small-quote cite {
+  display: block;
+  margin-top: 12px;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.small-quote {
+  margin: 0;
+  padding: 18px 20px;
+  background: #f6f5f1;
+}
+
+.small-quote p {
+  margin: 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+/* Cifras */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0;
+  margin: 28px 0;
+  border-top: 1px solid var(--ink);
+}
+
+.stats div { padding: 18px 16px 18px 0; border-bottom: 1px solid #e3e3e3; }
+
+.stats dt {
+  font-family: var(--serif);
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.stats dd { margin: 0; font-size: 13.5px; line-height: 1.45; color: #444; max-width: 26ch; }
+
+/* Listas numeradas (objetivos, referentes) */
+.item-list {
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: it;
+  border-top: 1px solid #e3e3e3;
+}
+
+.item-list li {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  column-gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid #e3e3e3;
+  counter-increment: it;
+}
+
+.item-list li::before {
+  content: counter(it, decimal-leading-zero);
+  grid-row: span 2;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-soft);
+}
+
+.item-title { margin: 0; font-size: 16px; font-weight: 500; }
+.item-text { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: #3a3a3a; max-width: 64ch; }
+
+/* Looks del resultado */
+.looks { display: grid; gap: clamp(56px, 9vh, 104px); margin-top: 40px; }
+
+.look-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+.look-num { margin: 0; font-family: var(--serif); font-style: italic; color: var(--ink-soft); font-size: 15px; white-space: nowrap; }
+.look-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 2vw, 30px); }
+.look-text { margin: 0 0 12px; max-width: 62ch; font-size: 16px; line-height: 1.6; color: #2c2c2c; }
+.look-ad { margin: 0; max-width: 62ch; font-family: var(--serif); font-style: italic; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+.look .media-grid { margin-top: 22px; }
+
 /* Siguiente proyecto */
 .p-next {
   display: grid;

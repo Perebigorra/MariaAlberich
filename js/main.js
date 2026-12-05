@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { DEPTH, TORSO_PROFILE, radiusAt, bustOffset, surfacePoint } from './form.js';
 import { smoothSeam } from './garments/shared.js';
 import { projects } from './projects.js';
+import { sheetHtml } from './sheet.js';
 
 /* =========================================================
    Ajustes
@@ -367,6 +368,7 @@ resize();
    Prendas de cada proyecto (se crean una vez y se ocultan)
    ========================================================= */
 const garments = projects.map((p) => {
+  if (!p.create) return { setReveal() {}, group: null };
   const g = p.create({ renderer });
   model.add(g.group);
   return g;
@@ -555,21 +557,10 @@ function updateUi() {
 }
 
 /* ---------- Ficha del proyecto ---------- */
-const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let panelFor = 0;
 
 function panelHtml(p) {
-  return `
-    <p class="panel-num">${esc(p.number)}</p>
-    <h2 class="panel-title">${esc(p.title)}</h2>
-    <p class="panel-lead">${esc(p.lead)}</p>
-    <dl class="panel-specs">
-      ${p.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
-    </dl>
-    <div class="panel-thumbs">
-      ${p.thumbs.map((t) => `<a href="${esc(p.url)}"><img src="${esc(t.src)}" alt="${esc(t.alt)}" loading="lazy"></a>`).join('')}
-    </div>
-    <a class="panel-cta" href="${esc(p.url)}">View project <span aria-hidden="true">&rarr;</span></a>`;
+  return sheetHtml(p, { root: '', url: p.url, compact: isCompact() });
 }
 
 function showPanel(target) {

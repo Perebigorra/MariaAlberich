@@ -1,0 +1,106 @@
+/* =========================================================
+   Portada de ficha técnica
+   Cuadrícula de líneas finas y etiquetas en cursiva, como las fichas
+   en PDF de la autora, con campos pensados para quien selecciona.
+   ========================================================= */
+
+.sheet {
+  --line: 1px solid var(--ink);
+  border: var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+.sheet-row {
+  display: grid;
+  border-bottom: var(--line);
+}
+
+.sheet-row:last-child { border-bottom: 0; }
+
+.sheet-row--meta { grid-template-columns: repeat(3, 1fr); }
+.sheet-row--pair { grid-template-columns: 1fr 1fr; }
+
+.sheet-row--meta .sheet-cell + .sheet-cell,
+.sheet-row--pair .sheet-cell + .sheet-cell { border-left: var(--line); }
+
+.sheet-cell {
+  padding: 9px 12px;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.4;
+  font-variation-settings: "opsz" 12;
+}
+
+.sheet-label { font-weight: 600; }
+.sheet-value { font-weight: 350; }
+
+.sheet-cell--text .sheet-value { font-size: 13.5px; }
+
+.sheet-title {
+  margin: 0;
+  padding: 14px 12px 12px;
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.3vw, 36px);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-variation-settings: "opsz" 96;
+}
+
+.sheet-visual {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 18px 16px;
+}
+
+.sheet-visual img {
+  display: block;
+  max-width: 100%;
+  max-height: min(30vh, 300px);
+  object-fit: contain;
+}
+
+/* foto en lugar de plano, cuando no hay plano técnico */
+.sheet-visual:not(.sheet-visual--flats) img {
+  max-height: min(26vh, 260px);
+}
+
+.sheet-row--foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+
+.sheet-author {
+  font-size: 13px;
+  font-style: italic;
+}
+
+.sheet-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: var(--line);
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.sheet-cta:hover,
+.sheet-cta:focus-visible { background: var(--ink); color: #fff; outline: none; }
+
+/* Versión compacta (hoja inferior en móvil) */
+.sheet--compact .sheet-cell { padding: 7px 10px; font-size: 12px; }
+.sheet--compact .sheet-title { font-size: 22px; padding: 10px 10px 8px; }
+.sheet--compact .sheet-visual { padding: 10px; }
+.sheet--compact .sheet-visual img { max-height: 150px; }
+.sheet--compact .sheet-row--foot { padding: 8px 10px; }

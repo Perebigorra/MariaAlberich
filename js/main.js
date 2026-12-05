@@ -392,10 +392,10 @@ let pending = null;     // índice hacia el que se está girando
 let anim = null;        // animación en curso
 let layoutT = 0;        // 0 = maniquí centrado, 1 = ficha abierta
 let layoutTarget = 0;
-let introOffset = reduceMotion ? 0 : -0.45;
+let introOffset = reduceMotion ? 0 : -0.3;
 let introStart = Infinity; // empieza cuando la presentación deja paso al render
 const introInner = document.getElementById('introInner');
-const INTRO_MS = 1800;
+const INTRO_MS = 2600;
 
 const drag = { id: null, startX: 0, startY: 0, startT: 0, lastX: 0, lastT: 0, velocity: 0, moved: 0 };
 
@@ -620,7 +620,7 @@ function tick() {
   if (introOffset !== 0) {
     const t = Math.min(1, Math.max(0, (now - introStart) / INTRO_MS));
     const k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; // easeInOutCubic
-    introOffset = -0.45 * (1 - k);
+    introOffset = -0.3 * (1 - k);
     if (t >= 1) introOffset = 0;
   }
 
@@ -636,7 +636,7 @@ function tick() {
 
   // desplazamiento suave hacia la posición con o sin ficha
   const dt = Math.min(clock.getDelta(), 0.05);
-  layoutT += (layoutTarget - layoutT) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 6));
+  layoutT += (layoutTarget - layoutT) * (reduceMotion ? 1 : 1 - Math.exp(-dt * 4));
   if (Math.abs(layoutTarget - layoutT) < 0.0005) layoutT = layoutTarget;
   const eased = layoutT * layoutT * (3 - 2 * layoutT);
   layoutCamera(eased);
@@ -673,20 +673,21 @@ function measureRise() {
 function startRender() {
   canvas.classList.add('is-ready');
   document.body.classList.add('is-rendered');
-  introStart = performance.now() + 150;
+  introStart = performance.now() + 200;
   introDone = true;
 }
 
 function runIntro() {
+  // 0–2,3 s entrada · 2,9 s fundido de salida · 3,7 s reaparece arriba a la izquierda · 4,4 s render
   setTimeout(() => {
     document.body.classList.add('is-intro-out');
     setTimeout(() => {
-      document.body.classList.remove('is-intro');
+      document.body.classList.remove('is-intro', 'is-intro-out');
       measureRise();
-      requestAnimationFrame(() => document.body.classList.remove('is-intro-out'));
-      setTimeout(startRender, 450);
-    }, 320);
-  }, 900);
+      document.body.classList.add('is-intro-settle');
+      setTimeout(startRender, 700);
+    }, 850);
+  }, 2900);
 }
 
 if (index > 0 || reduceMotion) {

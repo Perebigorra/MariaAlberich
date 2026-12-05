@@ -672,6 +672,7 @@ function measureRise() {
 
 function startRender() {
   canvas.classList.add('is-ready');
+  document.body.classList.add('is-rendered');
   introStart = performance.now() + 150;
   introDone = true;
 }

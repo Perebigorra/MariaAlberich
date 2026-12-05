@@ -338,7 +338,7 @@ export const projectsData = [
         id: 'result',
         title: 'Result',
         body: [
-          'Seven looks produced and photographed by the sea. Each one mocks a holiday ritual of the wealthy class, and each comes with its own satirical advert.',
+          'Seven looks produced and photographed by the sea. Each one mocks a holiday ritual of the wealthy class.',
         ],
         looks: [
           {

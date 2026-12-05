@@ -393,7 +393,8 @@ let anim = null;        // animación en curso
 let layoutT = 0;        // 0 = maniquí centrado, 1 = ficha abierta
 let layoutTarget = 0;
 let introOffset = reduceMotion ? 0 : -0.9;
-let introStart = performance.now() + 300;
+let introStart = Infinity; // empieza cuando la presentación deja paso al render
+const introInner = document.getElementById('introInner');
 const INTRO_MS = 1600;
 
 const drag = { id: null, startX: 0, startY: 0, startT: 0, lastX: 0, lastT: 0, velocity: 0, moved: 0 };
@@ -638,6 +639,7 @@ function tick() {
   if (Math.abs(layoutTarget - layoutT) < 0.0005) layoutT = layoutTarget;
   const eased = layoutT * layoutT * (3 - 2 * layoutT);
   layoutCamera(eased);
+  introInner.style.setProperty('--out', eased.toFixed(4));
 
   applyReveals();
   model.rotation.y = theta + introOffset;
@@ -647,5 +649,18 @@ function tick() {
 }
 
 renderer.compile(scene, camera);
-canvas.classList.add('is-ready');
+
+// Secuencia de entrada: nombre centrado, después se aparta y aparece el render.
+// Si se entra con un proyecto en la URL, se salta directamente al render.
+function revealRender() {
+  document.body.classList.remove('is-intro');
+  canvas.classList.add('is-ready');
+  introStart = performance.now() + 250;
+}
+if (index > 0 || reduceMotion) {
+  revealRender();
+  introStart = performance.now() - INTRO_MS;
+} else {
+  setTimeout(revealRender, 2300);
+}
 tick();

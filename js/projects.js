@@ -3,6 +3,7 @@ import { createStradivariusDress } from './garments/stradivarius-dress.js';
 import { createEmeraldCorset } from './garments/emerald-corset.js';
 import { createVacancesInflatable } from './garments/vacances-inflatable.js';
 import { createNapoleonQipao } from './garments/napoleon-qipao.js';
+import { createZeroWasteOrigami } from './garments/zero-waste-origami.js';
 
 /*
   Proyectos del carrusel: contenido (js/data/projects.js) + prenda 3D.
@@ -14,6 +15,7 @@ const garments = {
   'stradivarius-rgb': createStradivariusDress,
   'vacances-al-mar': createVacancesInflatable,
   'napoleon-qipao': createNapoleonQipao,
+  'zero-waste': createZeroWasteOrigami,
   'emerald-corset': createEmeraldCorset,
 };
 

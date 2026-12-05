@@ -397,8 +397,123 @@ export const projectsData = [
   },
 
   {
-    slug: 'emerald-corset',
+    slug: 'zero-waste',
     number: '04',
+    title: 'Zero Waste',
+    subtitle: 'Zero-waste construction through origami',
+    year: '—',
+    accent: '#b8a37a',
+    summary:
+      'Garments folded from a single rectangle of fabric, with no cuts and no joining seams: sustainability built into the pattern itself.',
+    cover: {
+      src: 'images/projects/zero-waste/cover.jpg',
+      alt: 'Model seated on the floor wearing the folded beige taffeta jacket and dress.',
+    },
+    sheet: {
+      season: '—',
+      reference: 'Look 8',
+      type: 'Zero-waste design',
+      award: '—',
+      fabrics: 'Beige taffeta',
+      techniques: 'Origami folding · no cuts, no joining seams',
+      description:
+        'Two pieces — a dress and a symmetrical jacket — each folded from one rectangular piece of taffeta. A strap adjusts the volume to the body.',
+      flats: {
+        src: 'images/projects/zero-waste/paper-look8.jpg',
+        alt: 'Paper experiment of Look 8 on a figure.',
+      },
+      photo: {
+        src: 'images/projects/zero-waste/jacket-front.jpg',
+        alt: 'Look 8 worn: folded jacket over the long dress, front view.',
+        position: '50% 30%',
+      },
+    },
+    sections: [
+      {
+        id: 'concept',
+        title: 'Concept',
+        body: [
+          'Zero Waste reflects my identity as a designer. It responds to overproduction in fast fashion and the environmental impact of textile waste.',
+          'The proposal uses all of the material, removing waste from the pattern stage. Inspired by Japanese origami, the garments start from a geometric structural base that minimises or eliminates seams. Construction becomes the concept and the form of the piece: sustainability built in, without giving up aesthetic innovation.',
+        ],
+        keywords: ['Zero waste', 'Origami', 'One piece of fabric', 'No cuts', 'Structure'],
+      },
+      {
+        id: 'research',
+        title: 'Moodboard & references',
+        body: ['Folded paper, raw natural textures and calm Japanese architecture, in a palette of off-white, sand and ochre.'],
+        palette: [
+          { hex: '#EAE9E5', name: 'Paper' },
+          { hex: '#D3C0A8', name: 'Sand' },
+          { hex: '#D5BA92', name: 'Taffeta' },
+          { hex: '#BE9B57', name: 'Ochre' },
+        ],
+        media: [
+          { src: 'images/projects/zero-waste/moodboard.jpg', alt: 'Moodboard of origami, paper, natural textures and Japanese architecture.', wide: true },
+        ],
+      },
+      {
+        id: 'design',
+        title: 'Design development',
+        body: [
+          'The ten looks were first developed in paper: each one is folded from a single sheet and tried on the figure, so the pattern and the design are found at the same time.',
+          'Look 8 — a dress and a symmetrical jacket — was chosen to be made in fabric.',
+        ],
+        media: [
+          { src: 'images/projects/zero-waste/lineup.jpg', alt: 'Ten paper origami looks on a figure.', caption: 'Line-up · paper experiments, Looks 1–10', wide: true },
+        ],
+      },
+      {
+        id: 'process',
+        title: 'Technical process',
+        body: [
+          'There is no technical sheet: the pattern is the fold itself. Following the same logic as the paper experiments, each garment starts as one rectangle of fabric, and strategic folds create both the dress and the jacket — no cuts and no joining seams.',
+          'Taffeta was chosen for its stiffness and structure, which recall the texture and behaviour of paper.',
+        ],
+        specs: [
+          ['Pieces', 'Dress + symmetrical jacket'],
+          ['Pattern', 'One rectangle of fabric per garment'],
+          ['Cuts / seams', 'None'],
+          ['Fabric', 'Beige taffeta'],
+          ['Fastening', 'Adjustable strap'],
+        ],
+      },
+      {
+        id: 'challenges',
+        title: 'Challenges & solutions',
+        challenges: [
+          {
+            problem: 'Holding a voluminous, rigid folded piece on the body.',
+            solution: 'A strap was added to adjust the garment and fit it to the body, making it wearable without cutting the fabric.',
+          },
+          {
+            problem: 'Scaling from paper to fabric: the dimensions were not calculated precisely.',
+            solution: 'The final piece came out slightly wider than the original design, but it keeps the essence of the concept.',
+            learning: 'Translate the paper model to fabric with exact measurements before folding.',
+          },
+        ],
+      },
+      {
+        id: 'result',
+        title: 'Result',
+        body: [
+          'In hindsight, the result recalls a Japanese-inspired garment — fitting, since the construction comes from origami, a Japanese discipline.',
+        ],
+        media: [
+          { src: 'images/projects/zero-waste/look8-pose.jpg', alt: 'Look 8, model with an arm raised over her face.', wide: false },
+          { src: 'images/projects/zero-waste/jacket-open.jpg', alt: 'Look 8 with the jacket folds opened out like wings.' },
+          { src: 'images/projects/zero-waste/jacket-front.jpg', alt: 'Jacket and dress, front.' },
+          { src: 'images/projects/zero-waste/jacket-back.jpg', alt: 'Jacket and dress, back.' },
+          { src: 'images/projects/zero-waste/dress-front.jpg', alt: 'Dress on its own, front, with the orange strap.' },
+          { src: 'images/projects/zero-waste/dress-side.jpg', alt: 'Dress on its own, side view showing the folds.' },
+        ],
+      },
+    ],
+  },
+
+  {
+    slug: 'emerald-corset',
+    number: '05',
     title: 'Emerald Corset',
     subtitle: 'Project details coming soon',
     year: '—',

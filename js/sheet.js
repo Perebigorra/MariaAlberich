@@ -7,7 +7,7 @@
 */
 
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const known = (v) => v && v !== '—';
+const known = (v) => v && v !== 'Pending';
 
 export function sheetHtml(p, { root = '', url = '', compact = false, description = false } = {}) {
   const s = p.sheet;
@@ -49,7 +49,7 @@ export function sheetHtml(p, { root = '', url = '', compact = false, description
       ${description && (known(s.type) || known(s.award)) ? `
       <div class="sheet-row sheet-row--pair">
         ${cell('Type', s.type)}
-        ${cell('Award', known(s.award) ? s.award : '—')}
+        ${cell('Award', known(s.award) ? s.award : 'None')}
       </div>` : ''}
 
       ${description ? `<div class="sheet-row">${cell('Description', s.description, 'sheet-cell--text')}</div>` : ''}

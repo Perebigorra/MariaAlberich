@@ -40,7 +40,7 @@ function sectionHtml(s, i) {
 
         ${s.stats ? `<dl class="stats">${s.stats.map((st) => `<div><dt>${esc(st.value)}</dt><dd>${esc(st.label)}</dd></div>`).join('')}</dl>` : ''}
 
-        ${s.list ? `<ol class="item-list">${s.list.map((it) => `<li><p class="item-title">${esc(it.title)}</p>${it.text ? `<p class="item-text">${esc(it.text)}</p>` : ''}</li>`).join('')}</ol>` : ''}
+        ${s.list ? `<ol class="item-list">${s.list.map((it) => `<li><p class="item-title">${esc(it.title)}</p>${it.text ? `<p class="item-text">${esc(it.text)}</p>` : ''}${it.media ? `<div class="item-media">${mediaHtml([].concat(it.media))}</div>` : ''}</li>`).join('')}</ol>` : ''}
 
         ${s.quotes ? `<div class="quotes">${s.quotes.map((q) => `<blockquote class="small-quote"><p>${esc(q.text)}</p>${q.cite ? `<cite>${esc(q.cite)}</cite>` : ''}</blockquote>`).join('')}</div>` : ''}
 
@@ -85,7 +85,7 @@ function render() {
   const idx = projectsData.indexOf(project);
   const next = projectsData[(idx + 1) % projectsData.length];
 
-  document.title = `${project.title} — Maria Alberich`;
+  document.title = `${project.title} · Maria Alberich`;
 
   // botón de volver fijo a la izquierda, siempre visible
   const back = document.createElement('a');
@@ -117,7 +117,7 @@ function render() {
     ${next && next !== project ? `
     <a class="p-next" href="${esc(next.slug)}.html">
       <span class="p-next-label">Next project</span>
-      <span class="p-next-title">${esc(next.number)} — ${esc(next.title)} <span aria-hidden="true">&rarr;</span></span>
+      <span class="p-next-title">${esc(next.number)} · ${esc(next.title)} <span aria-hidden="true">&rarr;</span></span>
     </a>` : ''}
   `;
 }

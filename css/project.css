@@ -385,6 +385,9 @@ body.page-project { overflow: auto; height: auto; }
 }
 
 .item-title { margin: 0; font-size: 16px; font-weight: 500; }
+.item-media { grid-column: 2; }
+.item-media .media-grid { margin-top: 18px; max-width: 760px; }
+.item-media .media-grid:has(> :only-child) { grid-template-columns: minmax(0, 520px); }
 .item-text { margin: 4px 0 0; font-size: 15px; line-height: 1.55; color: #3a3a3a; max-width: 64ch; }
 
 /* Looks del resultado */

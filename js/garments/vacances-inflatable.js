@@ -13,15 +13,15 @@ import {
    - Babero hinchable con langosta, encima
    ========================================================= */
 
-const Y0 = 0.94;
+const Y0 = 0.62;
 const Y1 = 2.38;
 const DEPTH = 0.66;
 
 // silueta del hinchable: hombros anchos, cuerpo recto, bordes redondeados
 const OUTLINE = [
   [2.38, 0.17], [2.37, 0.3], [2.34, 0.5], [2.29, 0.64], [2.21, 0.7],
-  [2.08, 0.7], [1.85, 0.68], [1.55, 0.7], [1.3, 0.72], [1.12, 0.7],
-  [1.02, 0.6], [0.96, 0.46], [0.94, 0.34],
+  [2.08, 0.7], [1.85, 0.68], [1.55, 0.7], [1.3, 0.72], [1.1, 0.72],
+  [0.9, 0.71], [0.74, 0.66], [0.66, 0.54], [0.62, 0.4],
 ];
 
 function bodyRadius(phi, y) {
@@ -103,7 +103,7 @@ function paintSuit() {
   // pantalón: bolsillos traseros y pliegues
   [-1, 1].forEach((s) => {
     path([[s * (Math.PI - 0.6), 1.42], [s * (Math.PI - 0.25), 1.42]], { close: false, width: 6 });
-    path([[s * 0.25, 1.44], [s * 0.2, 1.0]], { close: false, width: 3 });
+    path([[s * 0.25, 1.44], [s * 0.2, 0.7]], { close: false, width: 3 });
   });
   // espalda: costura central, canesú y pinzas
   path([[Math.PI - 0.002, 2.37], [Math.PI - 0.002, 1.48]], { close: false, width: 4 });
@@ -131,7 +131,7 @@ function paintSuit() {
 
   // botones a presión en los costados
   [-1, 1].forEach((s) => {
-    for (let y = 1.02; y < ARM_Y - ARM_H - 0.02; y += 0.075) {
+    for (let y = 0.72; y < ARM_Y - ARM_H - 0.02; y += 0.075) {
       const [x, yy] = P(s * Math.PI / 2, y);
       ctx.beginPath();
       ctx.arc(x, yy, 9, 0, TAU);

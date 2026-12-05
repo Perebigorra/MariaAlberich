@@ -18,7 +18,7 @@ export const projectsData = [
     subtitle: 'Brand collaboration · Stradivarius (Inditex)',
     year: '2022',
     summary:
-      'A capsule collection for Stradivarius that translates two codes of the digital screen — the chroma key and the RGB colour system — into clothing.',
+      'A capsule collection for Stradivarius that translates two codes of the digital screen, the chroma key and the RGB colour system, into clothing.',
     cover: {
       src: 'images/projects/stradivarius-rgb/cover.jpg',
       alt: 'Model in the green satin dress, reflected in a row of bathroom mirrors under fluorescent light.',
@@ -52,7 +52,7 @@ export const projectsData = [
         title: 'Brief',
         body: [
           'A collaboration project with Stradivarius (Inditex Group) to design a capsule collection for the brand. The proposal was awarded third prize.',
-          'From the ten-look line-up, Look 10 — a satin mini dress with a matching mini drawstring bag — was produced as a physical garment.',
+          'From the ten-look line-up, Look 10, a satin mini dress with a matching mini drawstring bag, was produced as a physical garment.',
         ],
       },
       {
@@ -95,7 +95,7 @@ export const projectsData = [
         id: 'process',
         title: 'Technical process',
         body: [
-          'Looks 10 and 2 were documented in full technical sheets — flats, measurements, construction notes and fabrics & trims.',
+          'Looks 10 and 2 were documented in full technical sheets: flats, measurements, construction notes and fabrics & trims.',
           'Look 2 combines a circular-knit crop top and cycling shorts joined with blind-anchor stitching, and a twill vest with red topstitching, snap buttons and an inner drawcord that gathers the waist.',
         ],
         specs: [
@@ -163,7 +163,7 @@ export const projectsData = [
     year: '2023',
     accent: '#2f6db5',
     summary:
-      'A speculative, satirical collection of inflatable garments for a future of rising seas — designed for the 1% who fuel the climate crisis and suffer it least. Aimed at the rich, but not the way they would like.',
+      'A speculative, satirical collection of inflatable garments for a future of rising seas, designed for the 1% who fuel the climate crisis and suffer it least. Aimed at the rich, but not the way they would like.',
     cover: {
       src: 'images/projects/vacances-al-mar/cover.jpg',
       alt: 'Look 5: model biting a toy lobster, wearing the inflatable suit with the lobster bib, against a blue sky.',
@@ -172,7 +172,7 @@ export const projectsData = [
       season: '2022/2023',
       reference: 'Look 5',
       type: 'Final degree project',
-      award: '—',
+      award: 'Pending',
       fabrics: 'Patent PVC (gavafol charol)',
       techniques: 'Heat sealing, 3D-printed valve base, UV LED print',
       description:
@@ -193,7 +193,7 @@ export const projectsData = [
         title: 'Brief',
         body: [
           'Final degree project for the BA in Fashion Design, 2022/2023. A speculative collection of fifteen inflatable looks, seven of them produced and photographed by the sea.',
-          'It starts from one question: how will fashion adapt to the climate of the future — and for whom will it adapt?',
+          'It starts from one question: how will fashion adapt to the climate of the future, and for whom will it adapt?',
         ],
         list: [
           { title: 'Use satire', text: 'Raise awareness of the biggest problem humanity faces today: climate change.' },
@@ -214,9 +214,9 @@ export const projectsData = [
           cite: 'Maria Alberich, project synopsis',
         },
         body: [
-          'Climate change is mainly driven by the wealthiest 1%: the biggest consumers of energy and goods, with an enormous individual carbon footprint. Paradoxically, they are the ones who suffer its consequences least — while the humblest, who contribute least, are the most vulnerable.',
-          'The project does not hide its anger. Society treats climate change as a tired topic, something to avoid like any debate that makes us uncomfortable with ourselves. Meanwhile, those who could afford to change the most fly a private jet to dinner, own several homes and live in permanent holidays — and that lifestyle is the one everybody admires. If we all lived like that, there would be no planet left.',
-          '"Vacances al mar" is the answer: the rich will survive whatever nature has in store, because they have the resources to adapt. So the collection dresses them for it — but as a satire.',
+          'Climate change is mainly driven by the wealthiest 1%: the biggest consumers of energy and goods, with an enormous individual carbon footprint. Paradoxically, they are the ones who suffer its consequences least, while the humblest, who contribute least, are the most vulnerable.',
+          'The project does not hide its anger. Society treats climate change as a tired topic, something to avoid like any debate that makes us uncomfortable with ourselves. Meanwhile, those who could afford to change the most fly a private jet to dinner, own several homes and live in permanent holidays, and that lifestyle is the one everybody admires. If we all lived like that, there would be no planet left.',
+          '"Vacances al mar" is the answer: the rich will survive whatever nature has in store, because they have the resources to adapt. So the collection dresses them for it, but as a satire.',
         ],
         keywords: ['Climate crisis', 'Speculative design', 'Critical design', 'Satire', 'Class critique', 'Inflatables'],
       },
@@ -235,7 +235,7 @@ export const projectsData = [
         quotes: [
           { text: 'Larsen B, an Antarctic ice shelf the size of Luxembourg, broke up and disappeared in 2002.' },
           { text: 'Pacific islands are already being evacuated to New Zealand: those who pollute least are the first to suffer.' },
-          { text: 'Capitalism and climate change are not compatible in their current form — profit first, the planet later.' },
+          { text: 'Capitalism and climate change are not compatible in their current form: profit first, the planet later.' },
           { text: 'In The Simpsons, Lisa is prescribed "Ignoritol" and sees smiley faces in a felled forest: a society that prefers not to know.' },
         ],
       },
@@ -243,7 +243,7 @@ export const projectsData = [
         id: 'research',
         title: 'Moodboard & references',
         body: [
-          'Conceptual references: Cristina Martínez\'s climate-fiction story "Vacaciones en el mar", where Spain floods and people save up to live on an eternal luxury cruise; The Day After Tomorrow, the film that started it all; Dunne & Raby\'s speculative design; Gray Malin\'s "Antarctica", with pool floats and a VIP rope among the icebergs; and the satire of Don\'t Look Up and The White Lotus — the latter, the exact target this collection dresses.',
+          'Conceptual references: Cristina Martínez\'s climate-fiction story "Vacaciones en el mar", where Spain floods and people save up to live on an eternal luxury cruise; The Day After Tomorrow, the film that started it all; Dunne & Raby\'s speculative design; Gray Malin\'s "Antarctica", with pool floats and a VIP rope among the icebergs; and the satire of Don\'t Look Up and The White Lotus, the latter being the exact target this collection dresses.',
           'Aesthetic references: Marco Argüello, Yosigo, Tadao Cern\'s Comfort Zone, Martin Parr\'s Benidorm, Bambi no Muere, Fredrik Tjærandsen, San Kim, Yoshiki Kishinuma and the Water Walk of 1969.',
         ],
         media: [
@@ -254,37 +254,40 @@ export const projectsData = [
         id: 'design',
         title: 'Design development',
         body: [
-          'Designing took much longer than expected: the technique conditions the design. Without knowing how to make an inflatable, the collection could not be drawn freely — so the process became three steps: make an inflatable, research pattern cutting within its limits, and create the prints.',
-          'After the first tutorial, the tutors suggested a much simpler pattern — a men\'s sleeveless T-shirt, exaggerated to 113 × 90.5 cm — and moving the design into the print. Each print illustrates the clothing the wealthy class wears for its everyday holiday rituals, drawn on purpose in a rough, irregular hand.',
+          'Designing took much longer than expected: the technique conditions the design. Without knowing how to make an inflatable, the collection could not be drawn freely, so the process became three steps: make an inflatable, research pattern cutting within its limits, and create the prints.',
+          'After the first tutorial, the tutors suggested a much simpler pattern, a men\'s sleeveless T-shirt exaggerated to 113 × 90.5 cm, and moving the design into the print. Each print illustrates the clothing the wealthy class wears for its everyday holiday rituals, drawn on purpose in a rough, irregular hand.',
         ],
         media: [
           { src: 'images/projects/vacances-al-mar/lineup.jpg', alt: 'Line-up of fifteen inflatable looks, front and back sketches.', caption: 'Line-up · first sketches', wide: true },
           { src: 'images/projects/vacances-al-mar/final-looks.jpg', alt: 'Final illustrations of the looks with accessories.', caption: 'Final looks and accessories', wide: true },
-          { src: 'images/projects/vacances-al-mar/clo3d-renders.jpg', alt: 'Four CLO 3D renders of a red inflatable garment from different angles.', caption: 'CLO 3D · first inflatable silhouettes', wide: true },
         ],
       },
       {
         id: 'process',
         title: 'Technical process',
         body: [
-          'How do you make an inflatable from scratch? Three things had to work at once: the material, the air mechanism and the sealing. Weeks of experiments followed — and one key discovery: small test pieces burst under pressures that large pieces hold.',
+          'How do you make an inflatable from scratch? Three things had to work at once: the material, the air mechanism and the sealing. Weeks of experiments followed, with one key discovery: small test pieces burst under pressures that large pieces hold.',
         ],
         list: [
           {
             title: 'Material',
             text: 'Vinyl has bright colours but a fabric back that will not seal; thin PVC from fabric shops burned; cut-up pool toys wrinkled; handmade latex tore. The answer was the thicker PVC used for pool inflatables, from El Comercial del Caucho in Sabadell.',
+            media: { src: 'images/projects/vacances-al-mar/step-material.jpg', alt: 'Maria wearing an early white inflatable in the workshop.', caption: 'First full-size inflatable' },
           },
           {
             title: 'Air mechanism',
             text: 'Compressed CO₂ was ruled out for safety. The final valve is a bike-style valve on a cylindrical base 3D-printed in PLA, fixed inside before the two layers are sealed.',
+            media: [{ src: 'images/projects/vacances-al-mar/step-valve-model.jpg', alt: '3D model of the cylindrical valve base.', caption: 'Valve base, 3D model' }, { src: 'images/projects/vacances-al-mar/step-valve-piece.jpg', alt: 'The printed white PLA valve base.', caption: 'Printed in PLA' }],
           },
           {
             title: 'Sealing',
             text: 'After testing sealers, soldering irons, glue and a home-made heated wheel, the simplest tool won: an iron between sheets of baking paper, two passes, with at least 5 cm of margin.',
+            media: { src: 'images/projects/vacances-al-mar/step-sealing.jpg', alt: 'Heat-sealing the PVC edges with an iron over baking paper.', caption: 'Sealing with an iron and baking paper' },
           },
           {
             title: 'Print',
             text: 'Each piece is drawn in Adobe Illustrator over the digital pattern and printed flat on a FUJIFILM Acuity Prime 30 (UV ink, LED curing), with the PVC vacuum-held and taped down.',
+            media: { src: 'images/projects/vacances-al-mar/step-print.jpg', alt: 'Printed blue PVC pieces on the bed of a FUJIFILM UV flatbed printer.', caption: 'Printing the PVC on a UV LED flatbed' },
           },
           {
             title: 'Assembly',
@@ -299,12 +302,6 @@ export const projectsData = [
           ['Print', 'UV LED · FUJIFILM Acuity Prime 30'],
           ['Sealing', 'Iron + baking paper, two passes, 5 cm margin'],
         ],
-        media: [
-          { src: 'images/projects/vacances-al-mar/clo3d-tests-1.jpg', alt: 'CLO 3D tests of yellow inflatable shapes on avatars.', caption: 'CLO 3D tests', wide: true },
-          { src: 'images/projects/vacances-al-mar/clo3d-tests-2.jpg', alt: 'More CLO 3D inflatable tests alongside physical prototypes.', caption: 'CLO 3D tests and physical prototypes', wide: true },
-          { src: 'images/projects/vacances-al-mar/valve-test-1.jpg', alt: 'Hand holding a sealed PVC sample with a valve.', caption: 'Valve test' },
-          { src: 'images/projects/vacances-al-mar/valve-test-2.jpg', alt: 'Valve heat-sealed into a white PVC sample.', caption: 'Sealed valve' },
-        ],
       },
       {
         id: 'challenges',
@@ -315,21 +312,21 @@ export const projectsData = [
             solution: 'A specialist at Náutica y Seguridad Marítima advised against it: CO₂ capsules freeze on release and need certified, perfectly sealed materials. The project switched to air under pressure, with a valve.',
           },
           {
-            problem: 'Loose valves were impossible to buy — the only supplier sold a minimum of 10,000 units.',
+            problem: 'Loose valves were impossible to buy: the only supplier sold a minimum of 10,000 units.',
             solution: 'Valves were cut from pool floats and tested in four different ways: re-sealing around them, cut-out patches, heat-seal tape and PVC glue. Glue finally welded them airtight.',
           },
           {
-            problem: 'The valve worked, but looked crude — and the tutors wanted it visible.',
+            problem: 'The valve worked, but looked crude, and the tutors wanted it visible.',
             solution: 'A bike-style valve on a cylindrical base 3D-printed in PLA by her father: glued inside with the iron, a hole opened with a flat-tip soldering iron, the PVC dilated with a heat gun and the valve pushed through. Clean and professional.',
           },
           {
-            problem: 'Sealing was the hardest part — she nearly changed concept. A bag sealer made jagged teeth; a semi-industrial sealer from a hardware shop burned one side; a soldering iron went through the PVC; glue left wrinkles and leaks.',
+            problem: 'Sealing was the hardest part; she nearly changed concept. A bag sealer made jagged teeth; a semi-industrial sealer from a hardware shop burned one side; a soldering iron went through the PVC; glue left wrinkles and leaks.',
             solution: 'Her father even built a heated rolling wheel from Coca-Cola can aluminium. In the end the simplest tool won: an iron with baking paper, two passes and a 5 cm margin, which suits the simple T-shirt pattern.',
             learning: 'Test at full scale: small samples burst under pressures that large pieces hold.',
           },
           {
             problem: 'An elaborate first fitting inflatable added nothing to the concept.',
-            solution: 'The tutors proposed a much simpler pattern and moving the design to the print — a relief that unlocked the collection.',
+            solution: 'The tutors proposed a much simpler pattern and moving the design to the print, a relief that unlocked the collection.',
           },
           {
             problem: 'Printing metres of PVC seemed impossible to outsource.',
@@ -345,60 +342,18 @@ export const projectsData = [
         ],
         looks: [
           {
-            name: 'Look 9',
-            title: 'The gala dress',
-            text: 'Fashion could do good, but it often becomes a tool to show off wealth. A gala dress you will only wear once — repeating it would ruin your reputation — while the world stops to admire you.',
-            ad: '"Illustrated with diamonds, a girl\'s best friend. Colour customisable."',
-            media: [
-              { src: 'images/projects/vacances-al-mar/look9-0.jpg', alt: 'Look 9 on the rocks with the lime umbrella and the train.' },
-              { src: 'images/projects/vacances-al-mar/look9-3.jpg', alt: 'Look 9 portrait under the umbrella.' },
-            ],
-          },
-          {
             name: 'Look 5',
             title: 'The lobster bib',
-            text: 'Take away the bib and it is an ordinary suit. Lobster — once food for servants and children, now one of the most luxurious dishes — for breakfast, lunch and dinner. Selfish with the planet, why not with the lobsters too?',
-            ad: '"Book now and eat lobster every day — plus a free stain remover for the bib."',
+            text: 'Take away the bib and it is an ordinary suit. Lobster, once food for servants and children and now one of the most luxurious dishes, for breakfast, lunch and dinner. Selfish with the planet, why not with the lobsters too?',
             media: [
               { src: 'images/projects/vacances-al-mar/look5-full.jpg', alt: 'Look 5 full length on the rocks by the sea.' },
               { src: 'images/projects/vacances-al-mar/look5-lobster.jpg', alt: 'Model biting a toy lobster.' },
             ],
           },
           {
-            name: 'Look 15',
-            title: 'The football kit',
-            text: 'Every four years football reminds us the world revolves around it. Barça — the home team, somehow broke — and the new kit fans must buy every season for life to make sense.',
-            ad: '"Float and splash like a true culer. Més que un club."',
-            media: [
-              { src: 'images/projects/vacances-al-mar/look15-0.jpg', alt: 'Look 15, the inflatable Barça kit, on the rocks.' },
-              { src: 'images/projects/vacances-al-mar/look15-3.jpg', alt: 'Look 15 close-up.' },
-            ],
-          },
-          {
-            name: 'Look 11',
-            title: 'The bathrobe',
-            text: 'All the money in the world, but if you are not attractive, who cares? A monogrammed bathrobe for endless hours at spas, beauty salons and cosmetic-surgery clinics — "drop-dead gorgeous".',
-            ad: '"Personalise your robe and get 50% off every spa in the new world."',
-            media: [
-              { src: 'images/projects/vacances-al-mar/look11-0.jpg', alt: 'Look 11, the inflatable bathrobe, on the rocks.' },
-              { src: 'images/projects/vacances-al-mar/look11-3.jpg', alt: 'Look 11 portrait with face mask.' },
-            ],
-          },
-          {
-            name: 'Look 13',
-            title: 'The rich man\'s body',
-            text: 'A man with money to spare does not need to look after himself: society will accept him with a belly and white hair. A life of endless holidays without lifting a finger.',
-            ad: '"That\'s the dream!"',
-            media: [
-              { src: 'images/projects/vacances-al-mar/look13-0.jpg', alt: 'Look 13 on the beach next to a parasol.' },
-              { src: 'images/projects/vacances-al-mar/look13-3.jpg', alt: 'Look 13 portrait.' },
-            ],
-          },
-          {
             name: 'Look 7',
             title: 'Logomania',
-            text: 'Why buy something if nobody can see the brand or how much you spent? The logo must show — and if the whole print is made of it, even better.',
-            ad: '"Simple but stylish. Nothing but swag in your atmosphere."',
+            text: 'Why buy something if nobody can see the brand or how much you spent? The logo must show, and if the whole print is made of it, even better.',
             media: [
               { src: 'images/projects/vacances-al-mar/look7-0.jpg', alt: 'Look 7, the logo-print inflatable, on the beach.' },
               { src: 'images/projects/vacances-al-mar/look7-3.jpg', alt: 'Look 7 portrait with sunglasses.' },
@@ -408,10 +363,45 @@ export const projectsData = [
             name: 'Looks 8 & 8.1',
             title: 'Animal print',
             text: 'Our skin bores us, so we wear wild animals in unnatural colours. Once, killing thirty bison for a coat meant power. In the future, these prints will be all that is left of the animals we drove extinct.',
-            ad: '"Your wild soul, in a bikini."',
             media: [
               { src: 'images/projects/vacances-al-mar/look8-0.jpg', alt: 'Looks 8 and 8.1, the animal-print bikinis, on the sand.' },
               { src: 'images/projects/vacances-al-mar/look8-2.jpg', alt: 'Looks 8 and 8.1 close-up.' },
+            ],
+          },
+          {
+            name: 'Look 9',
+            title: 'The gala dress',
+            text: 'Fashion could do good, but it often becomes a tool to show off wealth. A gala dress you will only wear once (repeating it would ruin your reputation) while the world stops to admire you.',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look9-0.jpg', alt: 'Look 9 on the rocks with the lime umbrella and the train.' },
+              { src: 'images/projects/vacances-al-mar/look9-3.jpg', alt: 'Look 9 portrait under the umbrella.' },
+            ],
+          },
+          {
+            name: 'Look 11',
+            title: 'The bathrobe',
+            text: 'All the money in the world, but if you are not attractive, who cares? A monogrammed bathrobe for endless hours at spas, beauty salons and cosmetic-surgery clinics, "drop-dead gorgeous".',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look11-0.jpg', alt: 'Look 11, the inflatable bathrobe, on the rocks.' },
+              { src: 'images/projects/vacances-al-mar/look11-3.jpg', alt: 'Look 11 portrait with face mask.' },
+            ],
+          },
+          {
+            name: 'Look 13',
+            title: 'The rich man\'s body',
+            text: 'A man with money to spare does not need to look after himself: society will accept him with a belly and white hair. A life of endless holidays without lifting a finger.',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look13-0.jpg', alt: 'Look 13 on the beach next to a parasol.' },
+              { src: 'images/projects/vacances-al-mar/look13-3.jpg', alt: 'Look 13 portrait.' },
+            ],
+          },
+          {
+            name: 'Look 15',
+            title: 'The football kit',
+            text: 'Every four years football reminds us the world revolves around it. Barça, the home team, somehow broke, and the new kit fans must buy every season for life to make sense.',
+            media: [
+              { src: 'images/projects/vacances-al-mar/look15-0.jpg', alt: 'Look 15, the inflatable Barça kit, on the rocks.' },
+              { src: 'images/projects/vacances-al-mar/look15-3.jpg', alt: 'Look 15 close-up.' },
             ],
           },
         ],
@@ -419,7 +409,7 @@ export const projectsData = [
           ['Photography', 'Álvaro Rubio (@rubiomateu)'],
           ['Styling', 'Edevania Possamai (@edifashionstylist)'],
           ['Make-up', 'Alejandra (@alejamakeup_)'],
-          ['Models', 'Alexander, Alba Sánchez, Clèlia Sala, Oriol Magro'],
+          ['Models', 'Alexander @amnesic_boy, Alba Sánchez @albasncz, Clèlia Sala @clelia_sala, Oriol Magro @the.urban.travel'],
         ],
       },
     ],
@@ -442,7 +432,7 @@ export const projectsData = [
       season: '2020/2021',
       reference: 'Models 001 + 002',
       type: 'Pattern Cutting III',
-      award: '—',
+      award: 'Pending',
       fabrics: 'Navy cool wool, taffeta, triacetate',
       techniques: 'Tailoring, hand-shaped gold cord frogging, piping',
       description:
@@ -513,7 +503,7 @@ export const projectsData = [
           },
           {
             problem: 'The gold frogging had to be shaped by hand and stay in place.',
-            solution: 'Each cord is shaped — 67 cm of cord becomes a 19 cm motif — and stitched by hand through every groove, catching only the front, never the lining or facing, then tacked on the reverse.',
+            solution: 'Each cord is shaped (67 cm of cord becomes a 19 cm motif) and stitched by hand through every groove, catching only the front, never the lining or facing, then tacked on the reverse.',
           },
           {
             problem: 'A sleeve whose lining shows on the outside.',
@@ -538,7 +528,7 @@ export const projectsData = [
     number: '04',
     title: 'Zero Waste',
     subtitle: 'Zero-waste construction through origami',
-    year: '—',
+    year: 'Pending',
     accent: '#b8a37a',
     summary:
       'Garments folded from a single rectangle of fabric, with no cuts and no joining seams: sustainability built into the pattern itself.',
@@ -547,14 +537,14 @@ export const projectsData = [
       alt: 'Model seated on the floor wearing the folded beige taffeta jacket and dress.',
     },
     sheet: {
-      season: '—',
+      season: 'Pending',
       reference: 'Look 8',
       type: 'Zero-waste design',
-      award: '—',
+      award: 'Pending',
       fabrics: 'Beige taffeta',
       techniques: 'Origami folding · no cuts, no joining seams',
       description:
-        'Two pieces — a dress and a symmetrical jacket — each folded from one rectangular piece of taffeta. A strap adjusts the volume to the body.',
+        'Two pieces, a dress and a symmetrical jacket, each folded from one rectangular piece of taffeta. A strap adjusts the volume to the body.',
       flats: {
         src: 'images/projects/zero-waste/paper-look8.jpg',
         alt: 'Paper experiment of Look 8 on a figure.',
@@ -594,7 +584,7 @@ export const projectsData = [
         title: 'Design development',
         body: [
           'The ten looks were first developed in paper: each one is folded from a single sheet and tried on the figure, so the pattern and the design are found at the same time.',
-          'Look 8 — a dress and a symmetrical jacket — was chosen to be made in fabric.',
+          'Look 8, a dress and a symmetrical jacket, was chosen to be made in fabric.',
         ],
         media: [
           { src: 'images/projects/zero-waste/lineup.jpg', alt: 'Ten paper origami looks on a figure.', caption: 'Line-up · paper experiments, Looks 1–10', wide: true },
@@ -604,7 +594,7 @@ export const projectsData = [
         id: 'process',
         title: 'Technical process',
         body: [
-          'There is no technical sheet: the pattern is the fold itself. Following the same logic as the paper experiments, each garment starts as one rectangle of fabric, and strategic folds create both the dress and the jacket — no cuts and no joining seams.',
+          'There is no technical sheet: the pattern is the fold itself. Following the same logic as the paper experiments, each garment starts as one rectangle of fabric, and strategic folds create both the dress and the jacket, with no cuts and no joining seams.',
           'Taffeta was chosen for its stiffness and structure, which recall the texture and behaviour of paper.',
         ],
         specs: [
@@ -634,7 +624,7 @@ export const projectsData = [
         id: 'result',
         title: 'Result',
         body: [
-          'In hindsight, the result recalls a Japanese-inspired garment — fitting, since the construction comes from origami, a Japanese discipline.',
+          'In hindsight, the result recalls a Japanese-inspired garment, which is fitting, since the construction comes from origami, a Japanese discipline.',
         ],
         media: [
           { src: 'images/projects/zero-waste/look8-pose.jpg', alt: 'Look 8, model with an arm raised over her face.', wide: false },
@@ -653,7 +643,7 @@ export const projectsData = [
     number: '05',
     title: 'Emerald Corset',
     subtitle: 'Project details coming soon',
-    year: '—',
+    year: 'Pending',
     summary:
       'A paneled corset in emerald satin with a square neckline, wide straps and a pointed hem, finished with gold guipure roses and gold jacquard braid.',
     cover: {
@@ -662,10 +652,10 @@ export const projectsData = [
     },
     accent: '#2e7d5b',
     sheet: {
-      season: '—',
-      reference: '—',
-      type: '—',
-      award: '—',
+      season: 'Pending',
+      reference: 'Pending',
+      type: 'Pending',
+      award: 'Pending',
       fabrics: 'Emerald satin, gold guipure, jacquard braid',
       techniques: 'Paneled corsetry, appliqué',
       description:
@@ -680,7 +670,7 @@ export const projectsData = [
       {
         id: 'result',
         title: 'Result',
-        body: ['Full project story — concept, process and challenges — coming soon.'],
+        body: ['Full project story, with concept, process and challenges, coming soon.'],
         media: [
           { src: 'images/projects/emerald-corset/workshop.jpg', alt: 'The corset in the workshop, with the gold braid being applied to the hem.', caption: 'In the workshop' },
           { src: 'images/projects/emerald-corset/worn.jpg', alt: 'The finished corset worn with a dark mini skirt under purple and red stage lights.', caption: 'Finished piece, worn' },

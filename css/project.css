@@ -50,7 +50,7 @@ body.page-project { overflow: auto; height: auto; }
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.back-arrow { font-size: 18px; line-height: 1; }
+.back-arrow { display: block; width: 18px; height: 11px; }
 
 .back-label {
   writing-mode: vertical-rl;

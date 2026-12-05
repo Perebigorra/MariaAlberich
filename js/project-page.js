@@ -73,7 +73,7 @@ function render() {
   const back = document.createElement('a');
   back.className = 'back-fixed';
   back.href = `../?project=${project.slug}`;
-  back.innerHTML = '<span class="back-arrow" aria-hidden="true">&larr;</span><span class="back-label">Back</span>';
+  back.innerHTML = '<svg class="back-arrow" viewBox="0 0 20 12" aria-hidden="true"><path d="M19 6H2M6.5 1.5 2 6l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="back-label">Back</span>';
   back.setAttribute('aria-label', 'Back to the dress form');
   document.body.appendChild(back);
 

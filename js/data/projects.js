@@ -40,8 +40,9 @@ export const projectsData = [
         alt: 'Technical flat drawing of the dress, front and back.',
       },
       photo: {
-        src: 'images/projects/stradivarius-rgb/look10-front.jpg',
-        alt: 'Look 10 worn by a model in a sunlit hall.',
+        src: 'images/projects/stradivarius-rgb/cover.jpg',
+        alt: 'Look 10 worn by a model, reflected in a row of mirrors.',
+        position: '45% 55%',
       },
     },
 

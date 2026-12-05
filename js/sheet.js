@@ -15,7 +15,7 @@ export function sheetHtml(p, { root = '', url = '', compact = false, description
 
   const photo = s.photo
     ? `<figure class="sheet-photo">
-        <img src="${esc(root + s.photo.src)}" alt="${esc(s.photo.alt)}" loading="lazy" decoding="async">
+        <img src="${esc(root + s.photo.src)}" alt="${esc(s.photo.alt)}" loading="lazy" decoding="async"${s.photo.position ? ` style="object-position:${esc(s.photo.position)}"` : ''}>
         ${known(s.award) ? `<span class="sheet-stamp" aria-label="Award: ${esc(s.award)}"><span>${esc(s.award)}</span></span>` : ''}
       </figure>`
     : '';

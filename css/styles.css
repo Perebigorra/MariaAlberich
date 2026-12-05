@@ -143,7 +143,11 @@ body.is-intro .intro {
   text-align: center;
 }
 
-body.is-intro-out .intro { opacity: 0; transform: translate(-50%, calc(-50% - 8px)); transition: opacity 0.8s cubic-bezier(0.45, 0, 0.55, 1), transform 0.8s cubic-bezier(0.45, 0, 0.55, 1); }
+body.is-intro-out .intro { animation: intro-out 0.8s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+@keyframes intro-out {
+  from { opacity: 1; filter: blur(0); }
+  to { opacity: 0; filter: blur(3px); }
+}
 
 .intro-inner {
   --out: 0;
@@ -405,7 +409,6 @@ body.is-intro-out .stage { pointer-events: none; }
 @media (max-width: 819px) {
   .intro, body.is-intro .intro { left: var(--pad-x); right: var(--pad-x); width: auto; transform: translate(0, -50%); }
   body:not(.is-intro) .intro { opacity: 0; }
-  body.is-intro-out .intro { transform: translate(0, calc(-50% - 8px)); }
 }
 
 /* Móvil: la ficha es una hoja inferior */

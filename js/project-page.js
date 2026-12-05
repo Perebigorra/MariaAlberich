@@ -49,7 +49,19 @@ function sectionHtml(s, i) {
         ${s.palette ? `<ul class="palette" aria-label="Colour palette">${s.palette.map((c) => `
           <li><span class="swatch" style="background:${esc(c.hex)}"></span><span class="swatch-name">${esc(c.name)}</span><span class="swatch-hex">${esc(c.hex)}</span></li>`).join('')}</ul>` : ''}
 
-        ${s.specs ? `<dl class="specs">${s.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        ${s.steps ? `<div class="steps">${s.steps.map((st, k) => `
+          <article class="step">
+            <button type="button" class="step-img media-zoom" data-full="${esc(src(st.image.src))}" aria-label="Enlarge image: ${esc(st.image.alt)}">
+              <img src="${esc(src(st.image.src))}" alt="${esc(st.image.alt)}" loading="lazy" decoding="async">
+            </button>
+            <p class="step-num">${String(k + 1).padStart(2, '0')}</p>
+            <h3 class="step-title">${esc(st.title)}</h3>
+            <p class="step-text">${esc(st.text)}</p>
+          </article>`).join('')}
+          ${s.specs ? `<article class="step step--specs"><h3 class="step-title">Specifications</h3><dl class="specs specs--compact">${s.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></article>` : ''}
+        </div>` : ''}
+
+        ${s.specs && !s.steps ? `<dl class="specs">${s.specs.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
 
         ${s.challenges ? `<ol class="challenges">${s.challenges.map((c) => `
           <li class="challenge">

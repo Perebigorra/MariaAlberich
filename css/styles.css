@@ -154,7 +154,7 @@ body.is-intro .intro-inner { transform: translateX(calc(50vw - var(--pad-x) - 50
   font-family: var(--serif);
   font-weight: 400;
   /* el nombre ocupa una línea y nunca invade el maniquí */
-  font-size: clamp(30px, calc(var(--intro-avail) / 7.4), 84px);
+  font-size: clamp(30px, calc(var(--intro-avail) / 6.4), 88px);
   line-height: 1;
   letter-spacing: -0.02em;
   white-space: nowrap;
@@ -207,9 +207,9 @@ body.is-landing .logo {
   left: calc(50% + var(--form-half) + var(--intro-gap));
   transform: translateY(-50%);
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   white-space: nowrap;
   color: var(--ink);

@@ -341,7 +341,7 @@ body.is-landing:not(.is-rendered) .swipe-hint { opacity: 0; translate: 12px 0; }
   .swipe-hint {
     top: auto;
     left: 50%;
-    bottom: calc(max(26px, env(safe-area-inset-bottom)) + 76px);
+    bottom: calc(max(26px, env(safe-area-inset-bottom)) + 84px);
     transform: translateX(-50%);
     font-size: 11px;
   }

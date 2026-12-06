@@ -32,6 +32,9 @@ try {
 } catch (err) {
   document.getElementById('fallback').hidden = false;
   document.getElementById('carouselUi').hidden = true;
+  document.getElementById('projectLabel').hidden = true;
+  document.body.classList.remove('is-intro');
+  document.body.classList.add('is-rendered');
   throw err;
 }
 
@@ -395,7 +398,7 @@ let layoutTarget = 0;
 let introOffset = reduceMotion ? 0 : -0.3;
 let introStart = Infinity; // empieza cuando la presentación deja paso al render
 const introInner = document.getElementById('introInner');
-const INTRO_MS = 2600;
+const INTRO_MS = 2000;      // giro de entrada del maniquí
 
 const drag = { id: null, startX: 0, startY: 0, startT: 0, lastX: 0, lastT: 0, velocity: 0, moved: 0 };
 
@@ -606,7 +609,6 @@ if (index > 0) {
   showPanel(index);
   layoutT = 1;
 }
-labelEl.innerHTML = '<span class="hint-icon" aria-hidden="true"></span>Swipe to explore projects';
 updateUi();
 
 /* =========================================================
@@ -641,7 +643,7 @@ function tick() {
   const eased = layoutT * layoutT * (3 - 2 * layoutT);
   layoutCamera(eased);
   introInner.style.setProperty('--out', eased.toFixed(4));
-  // logo del header: oculto mientras el nombre se ve en la landing
+  // logo del header: aparece cuando el nombre ya ha salido de la landing
   const logoT = isCompact() ? (introDone ? 1 : 0) : Math.min(1, Math.max(0, (eased - 0.55) / 0.45));
   document.body.style.setProperty('--logo', logoT.toFixed(3));
 
@@ -654,49 +656,47 @@ function tick() {
 
 renderer.compile(scene, camera);
 
-// Secuencia de entrada (sin solapes):
-// 0 s nombre centrado → 0,9 s se desvanece → aparece a la izquierda → entra el render.
-// Si se entra con un proyecto en la URL, se va directo al render.
-const logoEl = document.querySelector('.logo');
+// Secuencia de entrada (referencia Figma «Anim», sin solapes):
+// fuentes listas → nombre y texto centrados (0,7 s) → pausa de lectura →
+// el bloque se desliza a la izquierda (0,8 s) → entra el render cuando el
+// centro ya está libre → baja el header → aviso de swipe → puntos.
+// Con un proyecto en la URL o movimiento reducido se va directo al render.
 let introDone = false;
-let riseY = 0;
-
-function measureRise() {
-  const name = document.querySelector('.intro-name');
-  const prev = introInner.style.getPropertyValue('--out');
-  introInner.style.setProperty('--out', '0');
-  riseY = logoEl.getBoundingClientRect().top - name.getBoundingClientRect().top;
-  introInner.style.setProperty('--out', prev || '0');
-  introInner.style.setProperty('--rise', `${riseY}px`);
-}
+const INTRO_HOLD = 2100;      // ms desde que empieza a aparecer el texto hasta que se desplaza
 
 function startRender() {
   canvas.classList.add('is-ready');
-  document.body.classList.add('is-rendered');
-  introStart = performance.now() + 200;
+  document.body.classList.add('is-rendered', 'is-entering');
+  introStart = performance.now() + 150;
   introDone = true;
+  setTimeout(() => document.body.classList.remove('is-entering'), 1800);
+}
+
+function whenIntroStarted(cb) {
+  if (window.__introAt !== undefined) return cb(window.__introAt);
+  const id = setInterval(() => {
+    if (window.__introAt !== undefined) { clearInterval(id); cb(window.__introAt); }
+  }, 50);
 }
 
 function runIntro() {
-  // 0–2,3 s entrada · 2,9 s fundido de salida · 3,7 s reaparece arriba a la izquierda · 4,4 s render
-  setTimeout(() => {
-    document.body.classList.add('is-intro-out');
+  whenIntroStarted((at) => {
+    const wait = Math.max(250, at + INTRO_HOLD - performance.now());
     setTimeout(() => {
-      document.body.classList.remove('is-intro', 'is-intro-out');
-      measureRise();
-      document.body.classList.add('is-intro-settle');
-      setTimeout(startRender, 700);
-    }, 850);
-  }, 2900);
+      document.body.classList.remove('is-intro');
+      // escritorio: el render entra cuando el texto ha dejado libre el centro;
+      // móvil: cuando el texto ya se ha desvanecido
+      setTimeout(startRender, isCompact() ? 480 : 300);
+    }, wait);
+  });
 }
 
 if (index > 0 || reduceMotion) {
+  document.documentElement.classList.add('skip-intro');
   document.body.classList.remove('is-intro');
-  measureRise();
   startRender();
   if (index > 0) introStart = performance.now() - INTRO_MS;
 } else {
   runIntro();
 }
-window.addEventListener('resize', () => { if (!document.body.classList.contains('is-intro')) measureRise(); });
 tick();

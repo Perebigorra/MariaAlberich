@@ -10,8 +10,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..600&family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..600,50,0;1,9..144,300..600,50,0&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1796492776">
-  <link rel="stylesheet" href="css/sheet.css?v=1796492776">
+  <link rel="stylesheet" href="css/styles.css?v=1796553980">
+  <link rel="stylesheet" href="css/sheet.css?v=1796553980">
+
+  <script>
+    // La presentación arranca cuando las fuentes están listas (o a los 0,9 s como máximo),
+    // sin esperar a que cargue Three.js. Con un proyecto en la URL no hay presentación.
+    (function () {
+      var d = document.documentElement;
+      if (/[?&]project=/.test(location.search)) d.classList.add('skip-intro');
+      function go() {
+        if (d.classList.contains('intro-go')) return;
+        d.classList.add('intro-go');
+        window.__introAt = performance.now();
+      }
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('400 64px Fraunces'), document.fonts.load('400 18px Figtree')]).then(go, go);
+      }
+      setTimeout(go, 900);
+    })();
+  </script>
+  <noscript><style>.intro-reveal { opacity: 1 !important; translate: none !important; }</style></noscript>
 
   <script type="importmap">
     {
@@ -41,16 +60,16 @@
 
     <section class="intro" id="intro" aria-label="About the designer">
       <div class="intro-inner" id="introInner">
-        <p class="intro-kicker"><span>Fashion designer</span><span>Barcelona</span></p>
-        <h1 class="intro-name"><span>Maria</span> <span>Alberich</span></h1>
-        <p class="intro-text"><span class="line">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.</span></p>
+        <h1 class="intro-name"><span class="intro-reveal">Maria Alberich</span></h1>
+        <p class="intro-text"><span class="intro-reveal">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Etiam fringilla felis id scelerisque aliquet.</span></p>
       </div>
     </section>
+
+    <p class="swipe-hint" id="projectLabel" aria-live="polite">Swipe to explore the projects</p>
 
     <aside class="project-panel" id="projectPanel" aria-label="Project details" aria-hidden="true" inert></aside>
 
     <div class="carousel-ui" id="carouselUi">
-      <p class="project-label" id="projectLabel" aria-live="polite"></p>
       <div class="dots" id="dots" aria-label="Projects"></div>
       <p class="render-note" id="renderNote">3D approximation of one look from the project, not the full collection.</p>
     </div>
@@ -59,6 +78,6 @@
     <noscript><p class="fallback">Enable JavaScript to see the 3D model.</p></noscript>
   </main>
 
-  <script type="module" src="js/main.js?v=1796492776"></script>
+  <script type="module" src="js/main.js?v=1796553980"></script>
 </body>
 </html>

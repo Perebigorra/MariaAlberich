@@ -16,6 +16,15 @@ const TAP_MAX_MOVE = 6;       // px: por debajo es un toque, no un arrastre
 
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Solo para revisar prendas: ?debug expone el ángulo y el zoom de cámara
+const debug = { angle: 0, zoom: 1, cy: null };
+if (new URLSearchParams(location.search).has('debug')) {
+  window.__dbg = {
+    setAngle: (a) => { debug.angle = a; },
+    setZoom: (z, cy = null) => { debug.zoom = z; debug.cy = cy; },
+  };
+}
+
 const stage = document.getElementById('stage');
 const canvas = document.getElementById('scene');
 const dotsEl = document.getElementById('dots');
@@ -39,6 +48,7 @@ try {
 }
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+if (window.__dbg) window.__dbg.renderer = renderer;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.95;
@@ -349,9 +359,9 @@ function layoutCamera(t) {
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const byHeight = (MODEL_TOP * viewH) / (0.86 * rh);
   const byWidth = (MODEL_WIDTH * viewH) / (0.62 * rw);
-  const dist = Math.max(byHeight, byWidth) / (2 * tanHalf);
+  const dist = Math.max(byHeight, byWidth) / (2 * tanHalf) / debug.zoom;
 
-  const centerY = MODEL_TOP / 2;
+  const centerY = debug.cy ?? MODEL_TOP / 2;
   camera.position.set(0, centerY + 0.2, dist);
   camera.lookAt(0, centerY, 0);
 
@@ -648,7 +658,7 @@ function tick() {
   document.body.style.setProperty('--logo', logoT.toFixed(3));
 
   applyReveals();
-  model.rotation.y = theta + introOffset;
+  model.rotation.y = theta + introOffset + debug.angle;
 
   renderer.render(scene, camera);
   requestAnimationFrame(tick);

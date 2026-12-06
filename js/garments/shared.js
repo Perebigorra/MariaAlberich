@@ -30,7 +30,9 @@ export function smoothSeam(geometry) {
   const nor = geometry.attributes.normal;
   const groups = new Map();
   for (let i = 0; i < pos.count; i++) {
-    const k = `${pos.getX(i).toFixed(4)}|${pos.getY(i).toFixed(4)}|${pos.getZ(i).toFixed(4)}`;
+    // redondeo a enteros (+ 0 convierte -0 en 0): con toFixed, -0.00000001 daba "-0.0000"
+    // y la costura del centro trasero no se unía, dejando una arista de luz
+    const k = `${Math.round(pos.getX(i) * 1e4) + 0}|${Math.round(pos.getY(i) * 1e4) + 0}|${Math.round(pos.getZ(i) * 1e4) + 0}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k).push(i);
   }

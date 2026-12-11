@@ -658,6 +658,8 @@ function tick() {
   document.body.style.setProperty('--logo', logoT.toFixed(3));
 
   applyReveals();
+  // prendas con animación propia (p. ej. el origami que se pliega)
+  for (const g of garments) if (g.update) g.update(now);
   model.rotation.y = theta + introOffset + debug.angle;
 
   renderer.render(scene, camera);

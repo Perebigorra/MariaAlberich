@@ -378,76 +378,92 @@ function panel(o) {
    Capa
    ========================================================= */
 const YN = 2.355;   // canesú junto al cuello
-const YS = 2.23;    // esquina del hombro: unos 15° de caída, plano y recto
+const YS = 2.23;    // vértice del hombro: unos 15° de caída, plano
 const XN = 0.17;    // borde del cuello
 const XS = 0.64;    // ancho del hombro de la capa
+const ZS = -0.02;   // el vértice del hombro queda alineado con la punta de la manga
 const ZNB = -0.165; // nuca (deja ver el cuello por la V)
-const ZB = -0.31;   // espalda
 const ZF = 0.27;    // delantero
-// punta de la manga: a la altura de la rodilla, algo hacia dentro del hombro
+// vértice del hombro y punta de la manga: delante y detrás se cierran en una
+// sola arista que baja del uno a la otra
+const shoulderOf = (s) => V(s * XS, YS, ZS);
 const tipOf = (s) => V(s * 0.55, 1.02, -0.02);
+const frontInOf = (s) => V(s * 0.22, 1.28, 0.355); // bajo del delantero, junto a la abertura
+
+// profundidad (z) del delantero en (x, y), sin pliegues: sirve para que las
+// solapas del pecho queden siempre por delante aunque el delantero gire hacia la arista
+function frontZ(s, x, y) {
+  const I = frontInOf(s).lerp(V(s * XN, YN, ZF), clamp((y - 1.28) / (YN - 1.28)));
+  const O = tipOf(s).lerp(shoulderOf(s), clamp((y - 1.02) / (YS - 1.02)));
+  const ax = Math.abs(x);
+  const ix = Math.abs(I.x);
+  if (ax <= ix) return I.z;
+  return I.z + (O.z - I.z) * clamp((ax - ix) / (Math.abs(O.x) - ix));
+}
+function overFront(s, gap, h = 0.02) {
+  return (p) => {
+    const m = frontZ(s, p.x, p.y) + gap;
+    const d = p.z - m;
+    if (d < h) p.z = m + (d < -h ? 0 : (d + h) * (d + h) / (4 * h));
+  };
+}
+
+// punto de un parche bilineal (esquinas abajo-izq., abajo-der., arriba-der., arriba-izq.)
+const bilerp = (a, b, c, d, u, v) => a.clone().lerp(b, u).lerp(d.clone().lerp(c, u), v);
 
 function capePieces() {
   const P = {};
   [1, -1].forEach((s) => {
     const NB = V(s * XN, YN, ZNB);
     const NF = V(s * XN, YN, ZF);
-    const SB = V(s * XS, YS, ZB);
-    const SF = V(s * XS, YS, ZF);
-    const TIP = tipOf(s);                     // punta de la manga
-    const FbIn = V(s * 0.22, 1.28, 0.355);  // bajo del delantero, junto a la abertura
+    const S = shoulderOf(s);                // vértice del hombro
+    const TIP = tipOf(s);                   // punta de la manga
+    const FbIn = frontInOf(s);
 
-    // canesú: un plano liso sobre el hombro
+    // canesú: un triángulo plano del cuello al vértice del hombro
     P[`yoke${s}`] = {
-      bottom: [NB, SB], top: [NF, SF], out: UP, clear: 0.02,
-      pinned: ['bottom', 'right', 'top'], stitched: ['left'], pinFade: 0.04,
+      bottom: [NB, NF], top: [S], out: UP, clear: 0.02,
+      pinned: ['left', 'right'], stitched: ['bottom'], pinFade: 0.04,
       disp: (p) => 0.0025 * Math.sin(p.z * 14 + p.x * 9),
-    };
-
-    // manga: triángulo con la base en el hombro y el vértice en la punta.
-    // Delante y detrás se cierran sobre él como una manga de kimono plegada;
-    // un doblez en monte por el centro le da volumen.
-    P[`side${s}`] = {
-      bottom: [SB, SF], top: [TIP], out: V(s, 0, 0), clear: 0.03,
-      pinned: ['bottom', 'left', 'right'], pinFade: 0.05,
-      disp: crease(SB.clone().lerp(SF, 0.5), TIP, 0.3, 0.045, 0.004),
     };
 
     // delantero: pliegues en abanico que salen de debajo de la solapa del pecho
     // y llegan al bajo (el dobladillo queda en zigzag), y un pliegue diagonal arriba
     const apex = FbIn.clone().lerp(NF, 0.36);
     P[`front${s}`] = {
-      bottom: [FbIn, TIP], top: [NF, SF], out: V(0, 0, 1), clear: 0.03,
+      bottom: [FbIn, TIP], top: [NF, S], out: V(0, 0, 1), clear: 0.03,
       pinned: ['top', 'right'], stitched: ['bottom', 'left'], pinFade: 0.05,
       disp: sum(
-        fan({ apex, from: FbIn.clone().lerp(TIP, 0.04), to: SF.clone().lerp(TIP, 0.62), normal: V(0, 0, 1), n: 5, k: 0.055 }),
-        crease(SF.clone().lerp(NF, 0.08), V(s * 0.34, 1.97, 0.3), 0.05, 0.012),
+        fan({ apex, from: FbIn.clone().lerp(TIP, 0.04), to: S.clone().lerp(TIP, 0.62), normal: V(0, 0, 1), n: 5, k: 0.055 }),
+        crease(S.clone().lerp(NF, 0.1), bilerp(FbIn, TIP, S, NF, 0.35, 0.66), 0.05, 0.012),
       ),
     };
 
     // mitades de la espalda: se cruzan en el centro y abren la V del escote;
-    // la esquina exterior queda sobre el borde trasero de la manga
+    // el borde exterior baja por la arista del hombro a la manga
     const top = s > 0;
-    const C = V(-s * 0.06, 1.62, top ? -0.418 : -0.404);
-    const O = SB.clone().lerp(TIP, 0.339).add(V(s * 0.02, 0, -0.03));
+    const C = V(-s * 0.06, 1.62, top ? -0.378 : -0.366);
+    const O = S.clone().lerp(TIP, 0.339).add(V(s * 0.004, 0, -0.008));
     P[`backHalf${s}`] = {
-      bottom: [C, O], top: [NB, SB], out: V(0, 0, -1), clear: 0.012,
-      pinned: ['top'], stitched: ['left', 'bottom', 'right'], pinFade: 0.05,
+      bottom: [C, O], top: [NB, S], out: V(0, 0, -1), clear: 0.012,
+      pinned: ['top', 'right'], stitched: ['left', 'bottom'], pinFade: 0.05,
       // doblez en monte del hombro al centro: dos facetas planas con la arista viva
-      disp: crease(SB.clone().lerp(NB, 0.1), SB.clone().lerp(C, 0.8), 0.42, 0.028, 0.004),
+      disp: crease(S.clone().lerp(NB, 0.1), S.clone().lerp(C, 0.8), 0.42, 0.028, 0.004),
     };
   });
 
   // espalda baja, bajo las dos mitades: pliegues en abanico que nacen bajo el
   // cruce y bajan hasta el dobladillo, que sube del centro a las puntas de las mangas
-  const bApex = V(0, 1.72, -0.33);
+  const bApex = V(0, 1.74, -0.313);
   const tipL = tipOf(-1);
   const tipR = tipOf(1);
-  const edgeAt = (s) => V(s * XS, YS, ZB).lerp(tipOf(s), 0.287);
+  const edgeAt = (s) => shoulderOf(s).lerp(tipOf(s), 0.287);
   const lowFan = fan({ apex: bApex, from: tipL, to: tipR, normal: V(0, 0, -1), n: 7, k: 0.05 });
   P.backLow = {
-    bottom: [tipL, V(0, 1.36, -0.385), tipR],
-    top: [edgeAt(-1), V(0, 1.88, -0.31), edgeAt(1)],
+    // perfil redondeado en planta para pasar por fuera de la cadera
+    bottom: [tipL, V(-0.3, 1.22, -0.33), V(0, 1.36, -0.4), V(0.3, 1.22, -0.33), tipR],
+    // el borde superior queda escondido justo por dentro de las dos mitades
+    top: [edgeAt(-1), V(-0.3, 1.82, -0.164), V(0, 1.74, -0.313), V(0.3, 1.82, -0.164), edgeAt(1)],
     out: V(0, 0, -1), clear: 0.035,
     pinned: ['left', 'right'], stitched: ['bottom'], pinFade: 0.05,
     // los pliegues se apagan arriba, donde la espalda baja queda tapada por las mitades
@@ -686,11 +702,11 @@ export function createZeroWasteOrigami() {
   [1, -1].forEach((s) => {
     const front = built[`front${s}`];
     // triángulo: arriba el doblez (Ti-To), abajo el borde largo en diagonal hasta el centro
-    const To = front.point(0.985, 0.76, 0.006);
+    const To = front.point(0.96, 0.76, 0.006);
     const Ti = V(s * 0.085, 1.95, 0.318);
     const Ap = V(s * 0.004, 1.57, s > 0 ? 0.392 : 0.384);
     addPanel({
-      bottom: [Ap, To], top: [Ti], out: V(0, 0, 1),
+      bottom: [Ap, To], top: [Ti], out: V(0, 0, 1), conform: overFront(s, 0.022),
       pinned: ['right'], stitched: ['left', 'bottom'], pinFade: 0.03, step: 0.011,
       disp: crease(Ti.clone().lerp(To, 0.55), Ap.clone().lerp(To, 0.45), 0.05, -0.007),
     });
@@ -704,7 +720,7 @@ export function createZeroWasteOrigami() {
     const tip = proj.multiplyScalar(2).sub(Ti).addScaledVector(nf, 0.012);
     addPanel({
       bottom: [P2.clone().addScaledVector(nf, 0.005), P1.clone().addScaledVector(nf, 0.005)],
-      top: [tip], out: nf, stitched: ['left', 'right'], step: 0.01,
+      top: [tip], out: nf, conform: overFront(s, 0.03), stitched: ['left', 'right'], step: 0.01,
     });
   });
 

@@ -1,77 +1,154 @@
 import * as THREE from 'three';
+import { radiusAt, bustOffset, DEPTH } from '../form.js';
 import { makeCanvas, solidMap, applyDissolve, createDissolveUniforms } from './shared.js';
 
 /* =========================================================
    Proyecto 04 · Zero Waste, Look 8
-   La idea del proyecto es la construcción: cada prenda es UN rectángulo
-   de tafetán, sin cortes, que se pliega como un origami.
-   Por eso la prenda se modela así, de verdad:
-   - Cada pieza es un rectángulo plano dividido por líneas de pliegue.
-   - Cada cara gira sobre su pliegue (bisagra) respecto a la cara vecina.
-   - Al aparecer, los dos rectángulos se ven extendidos (con su pespunte
-     naranja en el borde) y se pliegan solos alrededor del maniquí.
-   Piezas: vestido largo con peto (rectángulo 1) y capa de hombros
-   cuadrados con solapas triangulares (rectángulo 2). Tira naranja y
-   corchetes metálicos como en la pieza real.
+   Referencias: fotos del look en tafetán y prototipo en papel.
+   - Capa: canesú plano sobre los hombros (hombro recto), espalda en dos
+     mitades que se cruzan y dejan un escote en V, costados largos con el
+     bajo en punta y delanteros con solapas en triángulo que se encuentran
+     en el centro del pecho y pliegues en abanico debajo.
+   - Pichi largo: peto con tira naranja al cuello, falda cruzada con el
+     borde en diagonal y una solapa plegada en abanico delante.
+   Cada pieza es un plano de tafetán con sus pliegues modelados en la malla
+   (aristas vivas, facetas planas): la construcción se lee a simple vista.
    ========================================================= */
 
-const TAFFETA = '#c7bb9f';
+const TAFFETA = '#c9bda2';
 const ORANGE = 0xf26a1b;
-const FOLD_MS = 3600;
 
-const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const smooth = (a, b, x) => {
-  const t = clamp((x - a) / (b - a), 0, 1);
+  const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const DEG = Math.PI / 180;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const UP = V(0, 1, 0);
+const _w = new THREE.Vector3();
+const _a = new THREE.Vector3();
 
-/* ---------- Textura del rectángulo: tafetán, pespunte naranja y marcas de pliegue ---------- */
-function sheetTexture(w, h, creases) {
-  const ppu = Math.min(560, 2048 / w);
-  const W = Math.round(w * ppu);
-  const H = Math.round(h * ppu);
-  const c = makeCanvas(W, H);
+function segDist3(p, a, b) {
+  _a.subVectors(b, a);
+  _w.subVectors(p, a);
+  const t = clamp(_w.dot(_a) / (_a.lengthSq() || 1));
+  return _w.addScaledVector(_a, -t).length();
+}
+
+/* ---------- Pliegues ----------
+   crease: arista (a > 0 cresta hacia fuera, a < 0 valle) a lo largo de un
+   segmento. El perfil es cóncavo y la arista se redondea apenas (r) para que
+   la malla no dibuje dientes de sierra. */
+function crease(a, b, w, amp, r = 0.005) {
+  return (p) => {
+    const d = segDist3(p, a, b);
+    const dd = Math.sqrt(d * d + r * r) - r;
+    return amp * Math.pow(clamp(1 - dd / w), 1.15);
+  };
+}
+
+/* fan: abanico de pliegues alternos (cresta, valle...) que salen de un vértice,
+   como un plegado en acordeón. Cada sector es un plano exacto que pasa por el
+   vértice; las aristas se redondean apenas (h, en metros) para no dibujar dientes. */
+function fan({ apex, from, to, normal, n, k, h = 0.005, rMax = 1.2 }) {
+  const e1 = from.clone().sub(apex).normalize();
+  const e2 = new THREE.Vector3().crossVectors(normal.clone().normalize(), e1).normalize();
+  const tv = to.clone().sub(apex);
+  let a1 = Math.atan2(tv.dot(e2), tv.dot(e1));
+  const sgn = Math.sign(a1) || 1;
+  a1 = Math.abs(a1);
+  const dA = a1 / n;
+  const sD = Math.sin(dA);
+  // los rayos de los extremos no se levantan; los interiores alternan cresta y valle
+  const sign = (j) => (j <= 0 || j >= n ? 0 : (j % 2 ? 1 : -1));
+  const plane = (j, th) => (sign(j) * Math.sin((j + 1) * dA - th) + sign(j + 1) * Math.sin(th - j * dA)) / sD;
+  const smin = (x, y) => {
+    const q = clamp(0.5 + (0.5 * (y - x)) / h);
+    return y + (x - y) * q - h * q * (1 - q);
+  };
+  const w = new THREE.Vector3();
+  return (p) => {
+    w.subVectors(p, apex);
+    const rho = w.length();
+    const th = Math.atan2(w.dot(e2), w.dot(e1)) * sgn;
+    if (th <= 0 || th >= a1) return 0;
+    const j = Math.min(n - 1, Math.floor(th / dA));
+    const own = plane(j, th) * rho;
+    const bnd = th - j * dA < dA / 2 ? j : j + 1;
+    const nbj = bnd === j ? j - 1 : j + 1;
+    let val = own;
+    if (nbj >= 0 && nbj < n && sign(bnd) !== 0) {
+      const nb = plane(nbj, th) * rho;
+      val = sign(bnd) > 0 ? smin(own, nb) : -smin(-own, -nb);
+    }
+    return k * val * (1 - smooth(rMax * 0.75, rMax, rho));
+  };
+}
+
+const sum = (...fs) => (p, u, v) => fs.reduce((s, f) => s + f(p, u, v), 0);
+
+/* El tejido nunca atraviesa el maniquí: si un punto queda dentro del torso
+   (más un margen), se empuja hacia fuera. */
+function clearBody(p, m) {
+  if (p.y < 1.24 || p.y > 2.52) return;
+  const r = radiusAt(p.y);
+  const rx = r + m;
+  const rz = r * DEPTH + m;
+  const b = p.z > 0 ? bustOffset(p.x, p.y) : 0;
+  let z = p.z - b;
+  const e = (p.x / rx) ** 2 + (z / rz) ** 2;
+  if (e < 1) {
+    const k = 1 / Math.sqrt(Math.max(e, 1e-6));
+    p.x *= k;
+    z *= k;
+    p.z = z + b;
+  }
+}
+
+/* ---------- Textura de cada pieza: tafetán, dobladillo y pespunte naranja ---------- */
+function panelTexture(W, H, stitched) {
+  const ppu = Math.min(460, 1024 / Math.max(W, H));
+  const cw = Math.max(16, Math.round(W * ppu));
+  const ch = Math.max(16, Math.round(H * ppu));
+  const c = makeCanvas(cw, ch);
   const k = c.getContext('2d');
-  const X = (u) => u * ppu;
-  const Y = (v) => H - v * ppu;
 
   k.fillStyle = TAFFETA;
-  k.fillRect(0, 0, W, H);
-  // tafetán: manchas de brillo muy amplias y suaves (sin rayado)
-  for (let i = 0; i < 60; i++) {
-    const x = Math.random() * W;
-    const y = Math.random() * H;
-    const r = (0.15 + Math.random() * 0.35) * ppu;
+  k.fillRect(0, 0, cw, ch);
+  // aguas suaves del tafetán
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * cw;
+    const y = Math.random() * ch;
+    const r = (0.12 + Math.random() * 0.3) * ppu;
     const g = k.createRadialGradient(x, y, 0, x, y, r);
-    const light = Math.random() > 0.5;
-    g.addColorStop(0, light ? 'rgba(255,250,236,0.10)' : 'rgba(120,104,76,0.07)');
+    g.addColorStop(0, Math.random() > 0.5 ? 'rgba(255,250,236,0.08)' : 'rgba(110,94,66,0.06)');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     k.fillStyle = g;
     k.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  // marcas de plancha en cada pliegue
-  k.lineCap = 'round';
-  creases.forEach(([a, b]) => {
-    k.strokeStyle = 'rgba(90,74,48,0.22)';
-    k.lineWidth = 2.2;
-    k.beginPath(); k.moveTo(X(a[0]), Y(a[1])); k.lineTo(X(b[0]), Y(b[1])); k.stroke();
-    k.strokeStyle = 'rgba(255,252,240,0.35)';
-    k.lineWidth = 1;
-    k.beginPath(); k.moveTo(X(a[0]) + 1.5, Y(a[1])); k.lineTo(X(b[0]) + 1.5, Y(b[1])); k.stroke();
+  // dobladillo: línea del doblez y pespunte naranja a 1,6 cm del borde
+  const edges = {
+    bottom: [[0, ch], [cw, ch], [0, -1]],
+    top: [[0, 0], [cw, 0], [0, 1]],
+    left: [[0, 0], [0, ch], [1, 0]],
+    right: [[cw, 0], [cw, ch], [-1, 0]],
+  };
+  stitched.forEach((name) => {
+    const [a, b, [nx, ny]] = edges[name];
+    const line = (off, style, width, dash) => {
+      k.strokeStyle = style;
+      k.lineWidth = width;
+      k.setLineDash(dash);
+      k.beginPath();
+      k.moveTo(a[0] + nx * off, a[1] + ny * off);
+      k.lineTo(b[0] + nx * off, b[1] + ny * off);
+      k.stroke();
+      k.setLineDash([]);
+    };
+    line(ppu * 0.003, 'rgba(70,56,36,0.30)', Math.max(1.2, ppu * 0.003), []);
+    line(ppu * 0.03, 'rgba(70,56,36,0.14)', 1, []);
+    line(ppu * 0.016, '#ee6a1e', Math.max(1.4, ppu * 0.0034), [ppu * 0.011, ppu * 0.0055]);
   });
-  // dobladillo con pespunte naranja en todo el borde del rectángulo
-  const inset = 0.016 * ppu;
-  k.strokeStyle = 'rgba(70,56,36,0.18)';
-  k.lineWidth = 1;
-  k.strokeRect(inset * 1.9, inset * 1.9, W - inset * 3.8, H - inset * 3.8);
-  k.strokeStyle = '#ef6a1f';
-  k.lineWidth = Math.max(1.6, ppu * 0.0032);
-  k.setLineDash([ppu * 0.011, ppu * 0.006]);
-  k.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
-  k.setLineDash([]);
-
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
@@ -94,11 +171,13 @@ function crinkleNormalMap() {
     const dy = Math.sin(ang);
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
-        let px = x - cx; let py = y - cy;
-        px -= Math.round(px / N) * N; py -= Math.round(py / N) * N;
+        let px = x - cx;
+        let py = y - cy;
+        px -= Math.round(px / N) * N;
+        py -= Math.round(py / N) * N;
         const along = px * dx + py * dy;
-        const across = -px * dy + py * dx;
         if (Math.abs(along) > len) continue;
+        const across = -px * dy + py * dx;
         h[y * N + x] += amp * Math.exp(-(across * across) / 6) * (1 - Math.abs(along) / len);
       }
     }
@@ -108,12 +187,13 @@ function crinkleNormalMap() {
     for (let x = 0; x < N; x++) {
       const gx = h[y * N + ((x + 1) % N)] - h[y * N + ((x - 1 + N) % N)];
       const gy = h[((y + 1) % N) * N + x] - h[((y - 1 + N) % N) * N + x];
-      const nx = -gx * 0.9; const ny = -gy * 0.9; const nz = 1;
-      const l = Math.hypot(nx, ny, nz);
+      const nx = -gx * 0.9;
+      const ny = -gy * 0.9;
+      const l = Math.hypot(nx, ny, 1);
       const i = (y * N + x) * 4;
       img.data[i] = (nx / l * 0.5 + 0.5) * 255;
       img.data[i + 1] = (ny / l * 0.5 + 0.5) * 255;
-      img.data[i + 2] = (nz / l * 0.5 + 0.5) * 255;
+      img.data[i + 2] = (1 / l * 0.5 + 0.5) * 255;
       img.data[i + 3] = 255;
     }
   }
@@ -123,275 +203,373 @@ function crinkleNormalMap() {
   return t;
 }
 
-/* =========================================================
-   Hoja plegable: caras planas unidas por bisagras (árbol de pliegues)
-   ========================================================= */
-class Sheet {
-  constructor(w, h) {
-    this.w = w;
-    this.h = h;
-    this.facets = new Map();
-    this.order = [];
-  }
-
-  // poly: [[u, v], ...] convexo, en el plano de la hoja (u a la derecha, v arriba)
-  // fold: { parent, a, b, side: 'in' | 'out', deg, t0, t1 }
-  add(id, poly, fold = null) {
-    const f = { id, poly, fold, children: [] };
-    if (fold) {
-      const parent = this.facets.get(fold.parent);
-      parent.children.push(f);
-      // signo: 'out' lleva la cara hacia el derecho del tejido (+z de la hoja)
-      const d = [fold.b[0] - fold.a[0], fold.b[1] - fold.a[1]];
-      const cen = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
-      const c = [cen[0] - fold.a[0], cen[1] - fold.a[1]];
-      const outSign = Math.sign(d[0] * c[1] - d[1] * c[0]) || 1;
-      f.angle = fold.deg * DEG * outSign * (fold.side === 'out' ? 1 : -1);
-      // pliegues de casi 180°: la capa queda un pelo por fuera o por dentro
-      f.offset = fold.offset ?? (Math.abs(fold.deg) > 150 ? (fold.side === 'out' ? -0.0035 : 0.0035) : 0);
-      f.axis = new THREE.Vector3(d[0], d[1], 0).normalize();
-      f.pivot = new THREE.Vector3(fold.a[0], fold.a[1], 0);
-    }
-    this.facets.set(id, f);
-    this.order.push(f);
-    return f;
-  }
-
-  creases() {
-    return this.order.filter((f) => f.fold).map((f) => [f.fold.a, f.fold.b]);
-  }
-
-  build(material, root) {
-    this.root = root;
-    this.group = new THREE.Group();
-    this.order.forEach((f) => {
-      const xs = f.poly.map((q) => q[0]);
-      const ys = f.poly.map((q) => q[1]);
-      const size = Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
-      f.mesh = new THREE.Mesh(facetGeometry(f.poly, this.w, this.h, 0.03 * Math.min(1, size / 0.5)), material);
-      f.mesh.matrixAutoUpdate = false;
-      f.mesh.castShadow = true;
-      this.group.add(f.mesh);
-    });
-    this.local = new THREE.Matrix4();
-    this.tmp = new THREE.Matrix4();
-    this.rot = new THREE.Matrix4();
-    this.relax = new THREE.Matrix4();
-    return this.group;
-  }
-
-  // p: progreso global 0 (plano) → 1 (plegado)
-  pose(p) {
-    // la hoja extendida es plana; las ondas del tejido aparecen al plegarse
-    this.relax.makeScale(1, 1, 0.08 + 0.92 * smooth(0.15, 0.7, p));
-    const walk = (f, parentM) => {
-      const m = new THREE.Matrix4().copy(parentM);
-      if (f.fold) {
-        const k = easeInOut(clamp((p - f.fold.t0) / (f.fold.t1 - f.fold.t0), 0, 1));
-        this.tmp.makeTranslation(f.pivot.x, f.pivot.y, 0);
-        m.multiply(this.tmp);
-        this.rot.makeRotationAxis(f.axis, f.angle * k);
-        m.multiply(this.rot);
-        this.tmp.makeTranslation(-f.pivot.x, -f.pivot.y, f.offset * k);
-        m.multiply(this.tmp);
+/* Sombreado de pliegue: los valles se oscurecen un poco respecto a su entorno
+   (desplazamiento comparado con su media local), las crestas se aclaran. */
+function foldShade(D, nu, nv, k = 9, R = 4) {
+  const blur = (src, dx, dy) => {
+    const out = new Float32Array(src.length);
+    for (let j = 0; j < nv; j++) {
+      for (let i = 0; i < nu; i++) {
+        let s = 0;
+        let n = 0;
+        for (let t = -R; t <= R; t++) {
+          const ii = i + t * dx;
+          const jj = j + t * dy;
+          if (ii < 0 || jj < 0 || ii >= nu || jj >= nv) continue;
+          s += src[jj * nu + ii];
+          n++;
+        }
+        out[j * nu + i] = s / n;
       }
-      f.matrix = m;
-      f.mesh.matrix.copy(m).multiply(this.relax);
-      f.mesh.matrixWorldNeedsUpdate = true;
-      f.children.forEach((c) => walk(c, m));
-    };
-    walk(this.order[0], this.root);
+    }
+    return out;
+  };
+  const B = blur(blur(D, 1, 0), 0, 1);
+  const col = new Float32Array(D.length * 3);
+  for (let i = 0; i < D.length; i++) {
+    const c = clamp(1 + (D[i] - B[i]) * k, 0.78, 1.05);
+    col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = c;
   }
-
-  // punto de la hoja (u, v) en la pose actual, en coordenadas del maniquí
-  pointAt(id, u, v, lift = 0) {
-    const f = this.facets.get(id);
-    return new THREE.Vector3(u, v, lift).applyMatrix4(f.matrix);
-  }
+  return col;
 }
 
-/* Cara plana subdividida en anillos: ondas suaves del tejido que se anulan
-   en los bordes, para que los pliegues sigan siendo aristas nítidas */
-function facetGeometry(poly, w, h, bulge = 0) {
-  const cen = poly.reduce((s, p) => [s[0] + p[0] / poly.length, s[1] + p[1] / poly.length], [0, 0]);
-  const B = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i];
-    const b = poly[(i + 1) % poly.length];
-    const n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.03));
-    for (let k = 0; k < n; k++) B.push([a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
-  }
-  const R = 9;
-  const cols = B.length;
-  const pos = new Float32Array((R + 1) * cols * 3);
-  const uv = new Float32Array((R + 1) * cols * 2);
-  for (let j = 0; j <= R; j++) {
-    const r = j / R;
+/* =========================================================
+   Pieza: superficie reglada entre un borde inferior y uno superior
+   (polilíneas; si el superior es un solo punto, la pieza es un triángulo).
+   u recorre los bordes, v va de abajo arriba. Los pliegues se definen en
+   el espacio 3D y se aplican según la normal que mira a `out`.
+   ========================================================= */
+function sampler(pts) {
+  const cum = [0];
+  for (let i = 0; i < pts.length - 1; i++) cum.push(cum[i] + pts[i].distanceTo(pts[i + 1]));
+  const L = cum[cum.length - 1];
+  return {
+    L,
+    at(u, out) {
+      if (pts.length === 1) return out.copy(pts[0]);
+      const d = clamp(u) * L;
+      let i = 0;
+      while (i < pts.length - 2 && cum[i + 1] < d) i++;
+      const t = (d - cum[i]) / (cum[i + 1] - cum[i] || 1);
+      return out.copy(pts[i]).lerp(pts[i + 1], t);
+    },
+  };
+}
+
+function panel(o) {
+  const Bs = sampler(o.bottom);
+  const Ts = sampler(o.top);
+  const tb = new THREE.Vector3();
+  const tt = new THREE.Vector3();
+  const base = (u, v, out) => {
+    Bs.at(u, tb);
+    Ts.at(u, tt);
+    out.copy(tb).lerp(tt, v);
+    if (o.conform) o.conform(out);
+    return out;
+  };
+  const W = Math.max(Bs.L, Ts.L);
+  let Hm = 0;
+  const q1 = new THREE.Vector3();
+  const q2 = new THREE.Vector3();
+  for (let i = 0; i <= 8; i++) Hm = Math.max(Hm, base(i / 8, 0, q1).distanceTo(base(i / 8, 1, q2)));
+  const Hu = (u) => base(u, 0, q1).distanceTo(base(u, 1, q2));
+
+  let flip = false;
+  const du = new THREE.Vector3();
+  const dv = new THREE.Vector3();
+  const nrm = (u, v, out) => {
+    const e = 0.01;
+    const vv = Math.min(v, 0.97);
+    base(Math.min(u + e, 1), vv, q1);
+    base(Math.max(u - e, 0), vv, q2);
+    du.subVectors(q1, q2);
+    base(u, Math.min(vv + e, 1), q1);
+    base(u, Math.max(vv - e, 0), q2);
+    dv.subVectors(q1, q2);
+    out.crossVectors(du, dv).normalize();
+    if (flip) out.negate();
+    return out;
+  };
+  if (o.out && nrm(0.5, 0.4, new THREE.Vector3()).dot(o.out) < 0) flip = true;
+
+  // distancia (en metros) a cada borde, medida en el espacio de la pieza
+  const dist = (name, u, v) => {
+    const Wv = Bs.L + (Ts.L - Bs.L) * v;
+    if (name === 'bottom') return v * Hu(u);
+    if (name === 'top') return (1 - v) * Hu(u);
+    if (name === 'left') return u * Wv;
+    return (1 - u) * Wv;
+  };
+  const pinned = o.pinned || [];
+  const stitched = o.stitched || [];
+  const pinFade = o.pinFade ?? 0.06;
+  const p = new THREE.Vector3();
+  const n = new THREE.Vector3();
+  const dispAt = (u, v) => {
+    base(u, v, p);
+    let f = 1;
+    pinned.forEach((e) => { f *= smooth(0, pinFade, dist(e, u, v)); });
+    let hem = 0;
+    stitched.forEach((e) => { hem = Math.max(hem, 1 - smooth(0.009, 0.02, dist(e, u, v))); });
+    const d = o.disp ? o.disp(p, u, v) : 0;
+    return { fold: d * f, total: d * f + hem * 0.0016 + (o.lift || 0) };
+  };
+
+  const step = o.step || 0.015;
+  const NU = Math.max(2, Math.ceil(W / step));
+  const NV = Math.max(2, Math.ceil(Hm / step));
+  const cols = NU + 1;
+  const rows = NV + 1;
+  const pos = new Float32Array(cols * rows * 3);
+  const uv = new Float32Array(cols * rows * 2);
+  const D = new Float32Array(cols * rows);
+  for (let j = 0; j < rows; j++) {
+    const v = j / NV;
     for (let i = 0; i < cols; i++) {
-      const u = cen[0] + (B[i][0] - cen[0]) * r;
-      const v = cen[1] + (B[i][1] - cen[1]) * r;
-      const fall = Math.sin(Math.PI * Math.min(1, r * 1.05)) * smooth(0, 0.35, 1 - r) + (1 - r) * 0.15;
-      const wave = 0.006 * (Math.sin(u * 11.3 + v * 4.1) * Math.sin(v * 9.7 - u * 2.3) + 0.4 * Math.sin(u * 23 - v * 31));
+      const u = i / NU;
+      const d = dispAt(u, v);
+      base(u, v, p);
+      nrm(u, v, n);
+      p.addScaledVector(n, d.total);
+      if (o.clear) clearBody(p, o.clear);
       const k = j * cols + i;
-      pos[k * 3] = u; pos[k * 3 + 1] = v; pos[k * 3 + 2] = wave * fall + bulge * (1 - r * r) * (1 - r * r);
-      uv[k * 2] = u / w; uv[k * 2 + 1] = v / h;
+      pos[k * 3] = p.x;
+      pos[k * 3 + 1] = p.y;
+      pos[k * 3 + 2] = p.z;
+      uv[k * 2] = u;
+      uv[k * 2 + 1] = v;
+      D[k] = d.fold;
     }
   }
   const idx = [];
-  for (let j = 0; j < R; j++) {
-    for (let i = 0; i < cols; i++) {
+  for (let j = 0; j < NV; j++) {
+    for (let i = 0; i < NU; i++) {
       const a = j * cols + i;
-      const b = j * cols + ((i + 1) % cols);
-      idx.push(a, b, a + cols, b, b + cols, a + cols);
+      const b = a + 1;
+      const c = a + cols;
+      const d = c + 1;
+      if (flip) idx.push(a, c, b, b, c, d);
+      else idx.push(a, b, c, b, d, c);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.BufferAttribute(foldShade(D, cols, rows), 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  return g;
+  return {
+    geometry: g,
+    W,
+    H: Hm,
+    texture: panelTexture(W, Hm, stitched),
+    point: (u, v, lift = 0) => {
+      const d = dispAt(u, v).total;
+      const out = base(u, v, new THREE.Vector3());
+      return out.addScaledVector(nrm(u, v, new THREE.Vector3()), d + lift);
+    },
+    normal: (u, v) => nrm(u, v, new THREE.Vector3()),
+  };
 }
 
 /* =========================================================
-   Rectángulo envuelto con pinzas plegadas (sin cortes)
-   Las caras visibles son trapecios; entre cada dos, un triángulo de tela
-   sobrante (más ancho arriba) se mete hacia dentro en dos mitades.
-   Así la pieza se estrecha arriba y se abre abajo sin cortar nada:
-   el sobrante no se tira, se pliega. Es la idea del proyecto.
+   Capa
    ========================================================= */
-function tuckWrap(prefix, { root, sides, d, HV, turn, tuckT, wrapT }) {
-  const n = sides.length;
-  const width = root + 2 * sides.reduce((s, b) => s + b, 0);
-  const uc = width / 2;
-  const S = new Sheet(width, HV);
-  const faceId = (side, k) => (k === 0 ? `${prefix}0` : `${prefix}${side > 0 ? 'R' : 'L'}${k}`);
-  S.add(faceId(0, 0), [[uc - root / 2, 0], [uc + root / 2, 0], [uc + root / 2 - d, HV], [uc - root / 2 + d, HV]]);
-  const faces = [{ id: faceId(0, 0), side: 0, k: 0 }];
+const YN = 2.355;   // canesú junto al cuello
+const YS = 2.23;    // esquina del hombro: unos 15° de caída, plano y recto
+const XN = 0.17;    // borde del cuello
+const XS = 0.64;    // ancho del hombro de la capa
+const ZNB = -0.165; // nuca (deja ver el cuello por la V)
+const ZB = -0.31;   // espalda
+const ZF = 0.27;    // delantero
 
-  [1, -1].forEach((side) => {
-    let P = uc + (side * root) / 2;   // vértice inferior de la pinza
-    let parent = faceId(0, 0);
-    for (let k = 1; k <= n; k++) {
-      const b = sides[k - 1];
-      const tk = tuckT[0] + tuckT[1] * (k - 1);
-      const wk = wrapT[0] + wrapT[1] * (k - 1);
-      const gl = `${faceId(side, k)}gl`;
-      const gr = `${faceId(side, k)}gr`;
-      // mitad de la pinza pegada a la cara anterior
-      S.add(gl, side > 0 ? [[P, 0], [P, HV], [P - d, HV]] : [[P, 0], [P + d, HV], [P, HV]], {
-        parent, a: [P, 0], b: [P - side * d, HV], side: 'in', deg: 178, offset: 0.004,
-        t0: tk, t1: tk + 0.18,
-      });
-      // segunda mitad: vuelve sobre la primera
-      S.add(gr, side > 0 ? [[P, 0], [P + d, HV], [P, HV]] : [[P, 0], [P, HV], [P - d, HV]], {
-        parent: gl, a: [P, 0], b: [P, HV], side: 'out', deg: 178, offset: -0.004,
-        t0: tk, t1: tk + 0.18,
-      });
-      // cara siguiente: gira sobre la arista inclinada
-      const face = side > 0
-        ? [[P, 0], [P + b, 0], [P + b - d, HV], [P + d, HV]]
-        : [[P - b, 0], [P, 0], [P - d, HV], [P - b + d, HV]];
-      S.add(faceId(side, k), face, {
-        parent: gr, a: [P, 0], b: [P + side * d, HV], side: 'in', deg: turn[k - 1], offset: 0,
-        t0: wk, t1: wk + 0.24,
-      });
-      faces.push({ id: faceId(side, k), side, k, poly: face, last: k === n });
-      parent = faceId(side, k);
-      P += side * b;
-    }
+function capePieces() {
+  const P = {};
+  [1, -1].forEach((s) => {
+    const NB = V(s * XN, YN, ZNB);
+    const NF = V(s * XN, YN, ZF);
+    const SB = V(s * XS, YS, ZB);
+    const SF = V(s * XS, YS, ZF);
+    const SbBot = V(s * 0.68, 1.16, -0.3);  // bajo del costado, detrás
+    const SfBot = V(s * 0.63, 1.0, 0.22);   // punta del costado, delante
+    const FbIn = V(s * 0.22, 1.28, 0.355);  // bajo del delantero, junto a la abertura
+
+    // canesú: un plano liso sobre el hombro
+    P[`yoke${s}`] = {
+      bottom: [NB, SB], top: [NF, SF], out: UP, clear: 0.02,
+      pinned: ['bottom', 'right', 'top'], stitched: ['left'], pinFade: 0.04,
+      disp: (p) => 0.0025 * Math.sin(p.z * 14 + p.x * 9),
+    };
+
+    // costado: cae recto desde el hombro, pliegue de caja hacia fuera y bajo en punta
+    const mt = SB.clone().lerp(SF, 0.5);
+    const mb = SbBot.clone().lerp(SfBot, 0.52);
+    const sideOff = V(0, 0, 0.085);
+    const below = (f) => (p) => f(p) * smooth(2.1, 1.35, p.y);
+    P[`side${s}`] = {
+      bottom: [SbBot, SfBot], top: [SB, SF], out: V(s, 0, 0), clear: 0.03,
+      pinned: ['top', 'left', 'right'], stitched: ['bottom'], pinFade: 0.05,
+      disp: sum(
+        below(crease(mt, mb, 0.07, 0.03)),
+        below(crease(mt.clone().sub(sideOff), mb.clone().sub(sideOff), 0.06, -0.014)),
+        below(crease(mt.clone().add(sideOff), mb.clone().add(sideOff), 0.06, -0.014)),
+        crease(SF, SbBot.clone().lerp(SB, 0.25), 0.05, -0.006),
+      ),
+    };
+
+    // delantero: pliegues en abanico que salen de debajo de la solapa del pecho
+    // y llegan al bajo (el dobladillo queda en zigzag), y un pliegue diagonal arriba
+    const apex = FbIn.clone().lerp(NF, 0.36);
+    P[`front${s}`] = {
+      bottom: [FbIn, SfBot], top: [NF, SF], out: V(0, 0, 1), clear: 0.03,
+      pinned: ['top', 'right'], stitched: ['bottom', 'left'], pinFade: 0.05,
+      disp: sum(
+        fan({ apex, from: FbIn.clone().lerp(SfBot, 0.04), to: SF.clone().lerp(SfBot, 0.62), normal: V(0, 0, 1), n: 5, k: 0.055 }),
+        crease(SF.clone().lerp(NF, 0.08), V(s * 0.34, 1.97, 0.3), 0.05, 0.012),
+      ),
+    };
+
+    // mitades de la espalda: se cruzan en el centro y abren la V del escote
+    const top = s > 0;
+    const C = V(-s * 0.06, 1.62, top ? -0.418 : -0.404);
+    const O = V(s * 0.665, 1.82, -0.37);
+    P[`backHalf${s}`] = {
+      bottom: [C, O], top: [NB, SB], out: V(0, 0, -1), clear: 0.012,
+      pinned: ['top'], stitched: ['left', 'bottom', 'right'], pinFade: 0.05,
+      // doblez en monte del hombro al centro: dos facetas planas con la arista viva
+      disp: crease(SB.clone().lerp(NB, 0.1), SB.clone().lerp(C, 0.8), 0.42, 0.028, 0.004),
+    };
   });
-  return { sheet: S, uc, width, faces };
+
+  // espalda baja, bajo las dos mitades: pliegues en abanico que nacen bajo el
+  // cruce y bajan hasta el dobladillo, que acaba en punta en los costados
+  const bApex = V(0, 1.72, -0.33);
+  const lowFan = fan({ apex: bApex, from: V(-0.66, 1.2, -0.3), to: V(0.66, 1.2, -0.3), normal: V(0, 0, -1), n: 7, k: 0.05 });
+  P.backLow = {
+    bottom: [V(-0.68, 1.12, -0.3), V(0, 1.36, -0.355), V(0.68, 1.12, -0.3)],
+    top: [V(-0.652, 1.9, -0.307), V(0, 1.88, -0.3), V(0.652, 1.9, -0.307)],
+    out: V(0, 0, -1), clear: 0.035,
+    pinned: ['left', 'right'], stitched: ['bottom'], pinFade: 0.05,
+    // los pliegues se apagan arriba, donde la espalda baja queda tapada por las mitades
+    disp: (p) => lowFan(p) * smooth(1.84, 1.7, p.y),
+  };
+  return P;
 }
 
-/* Matriz que coloca la hoja: la cara central detrás, con el borde superior en
-   (0, yTop, zTop) y la cara inclinada hacia fuera abajo (ángulo tilt) */
-function placeMatrix(uc, HV, yTop, zTop, tilt) {
-  const m0 = new THREE.Matrix4().set(
-    -1, 0, 0, uc,
-    0, 1, 0, yTop - HV,
-    0, 0, -1, zTop,
-    0, 0, 0, 1,
+/* =========================================================
+   Pichi: falda cruzada con pliegues suaves
+   ========================================================= */
+const D_TOP_F = 1.8;
+const D_TOP_B = 1.56;
+const D_HEM = 0.42;
+
+function dressBodyRadius(phi, y) {
+  const t = clamp((D_TOP_F - y) / (D_TOP_F - D_HEM));
+  const rx = 0.36 + 0.14 * t;
+  const rz = 0.285 + 0.11 * t;
+  const base = (rx * rz) / Math.hypot(rz * Math.sin(phi), rx * Math.cos(phi));
+  const hips = y >= 1.24 ? (radiusAt(y) + 0.03) / Math.hypot(Math.sin(phi), Math.cos(phi) / DEPTH) : 0;
+  return Math.max(base, hips);
+}
+
+function skirtRadius(phi, y) {
+  // caída suave (frecuencias enteras: el cruce coincide con la capa de debajo)
+  const amp = smooth(1.7, D_HEM, y);
+  const drape = amp * (
+    0.011 * Math.sin(5 * phi + 1.1 + y * 1.3)
+    + 0.007 * Math.sin(9 * phi - 0.6 + y * 2.1)
+    + 0.004 * Math.sin(16 * phi + 2.0 - y * 3.0)
   );
-  const r = new THREE.Matrix4().makeRotationX(tilt);
-  const t1 = new THREE.Matrix4().makeTranslation(0, yTop, zTop);
-  const t0 = new THREE.Matrix4().makeTranslation(0, -yTop, -zTop);
-  return t1.multiply(r).multiply(t0).multiply(m0);
+  // algunos pliegues marcados en los costados y la espalda
+  let folds = 0;
+  [[1.35, 0.016], [1.9, -0.012], [2.6, 0.014], [3.3, -0.01], [4.1, 0.015], [4.8, -0.012]].forEach(([c, a]) => {
+    let d = Math.abs(phi - c) % (Math.PI * 2);
+    d = Math.min(d, Math.PI * 2 - d) * 0.45;
+    const dd = Math.sqrt(d * d + 0.00005) - 0.007;
+    folds += a * Math.pow(clamp(1 - dd / 0.06), 1.6) * smooth(1.6, 0.9, y);
+  });
+  const lap = smooth(2 * Math.PI - 0.6, 2 * Math.PI - 0.2, phi);
+  return dressBodyRadius(phi, y) + drape + folds + lap * 0.016;
 }
 
-/* ---------- Vestido: rectángulo 1 ----------
-   Columna evasé: estrecha en el escote, abierta en el bajo gracias a las pinzas.
-   El delantero cruza y su pico libre se dobla en diagonal. */
-function buildDress() {
-  const HV = 1.5;
-  const wrap = tuckWrap('d', {
-    root: 0.4, sides: [0.38, 0.38, 0.38, 0.5], d: 0.069, HV,
-    turn: [39.7, 39.7, 39.7, 39.7],
-    tuckT: [0.04, 0.05], wrapT: [0.08, 0.06],
-  });
-  const S = wrap.sheet;
-  // cruce delantero: la cara final del lado R queda por fuera
-  const front = wrap.faces.find((f) => f.side > 0 && f.last);
-  const [p0, p1, p2] = front.poly;
-  const DIAG = 0.3;
-  front.poly.splice(1, 1, [p1[0] - DIAG, 0]);
-  S.facets.get(front.id).poly = [p0, [p1[0] - DIAG, 0], p2, front.poly[3]];
-  S.add('dDiag', [[p1[0] - DIAG, 0], p1, p2], {
-    parent: front.id, a: [p1[0] - DIAG, 0], b: p2, side: 'in', deg: 176, t0: 0.55, t1: 0.75,
-  });
-  const fo = S.facets.get(front.id);
-  fo.angle *= 37.5 / 39.7;
-  return { sheet: S, uc: wrap.uc, HV, yTop: 2.0, zTop: -0.34, tilt: 0.127, front };
+function dressSkirt() {
+  const PHI0 = -0.42;
+  const PHI1 = 2 * Math.PI + 0.38;
+  const NU = 200;
+  const NV = 84;
+  const cols = NU + 1;
+  const rows = NV + 1;
+  const pos = new Float32Array(cols * rows * 3);
+  const uv = new Float32Array(cols * rows * 2);
+  const D = new Float32Array(cols * rows);
+  const topAt = (phi) => D_TOP_B + (D_TOP_F - D_TOP_B) * Math.pow(Math.max(0, Math.cos(phi)), 1.5);
+  // borde del cruce en diagonal: arriba llega a la derecha, abajo se queda corto
+  const endPhi = (y) => PHI1 - 0.55 * (1 - (y - D_HEM) / (D_TOP_F - D_HEM));
+  for (let j = 0; j < rows; j++) {
+    const v = j / NV;
+    for (let i = 0; i < cols; i++) {
+      const u = i / NU;
+      const phiN = PHI0 + (PHI1 - PHI0) * u;
+      const yN = D_HEM + (topAt(phiN) - D_HEM) * v;
+      const phi = PHI0 + (endPhi(yN) - PHI0) * u;
+      const y = D_HEM + (topAt(phi) - D_HEM) * v;
+      const r = skirtRadius(phi, y);
+      const k = j * cols + i;
+      pos[k * 3] = Math.sin(phi) * r;
+      pos[k * 3 + 1] = y;
+      pos[k * 3 + 2] = Math.cos(phi) * r;
+      uv[k * 2] = u;
+      uv[k * 2 + 1] = v;
+      D[k] = r - dressBodyRadius(phi, y);
+    }
+  }
+  const idx = [];
+  for (let j = 0; j < NV; j++) {
+    for (let i = 0; i < NU; i++) {
+      const a = j * cols + i;
+      idx.push(a, a + 1, a + cols, a + 1, a + cols + 1, a + cols);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.BufferAttribute(foldShade(D, cols, rows, 7, 3), 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return {
+    geometry: g,
+    texture: panelTexture((PHI1 - PHI0) * 0.43, D_TOP_F - D_HEM, ['bottom', 'right', 'top']),
+  };
 }
 
-/* ---------- Capa: rectángulo 2 ----------
-   Cuello estrecho y bajo muy abierto (pinzas grandes), con los delanteros
-   doblados en triángulo sobre el pecho. */
-function buildJacket() {
-  const HV = 0.95;
-  const wrap = tuckWrap('j', {
-    root: 0.546, sides: [0.546, 0.546, 0.546, 0.546], d: 0.178, HV,
-    turn: [29.3, 29.3, 29.3, 29.3],
-    tuckT: [0.24, 0.05], wrapT: [0.28, 0.06],
-  });
-  const S = wrap.sheet;
-  // solapas: la esquina superior del borde delantero, doblada hacia fuera en triángulo
-  wrap.faces.filter((f) => f.last).forEach((f) => {
-    const poly = S.facets.get(f.id).poly;
-    // vértices: [abajo-int, abajo-ext, arriba-ext, arriba-int] según el lado
-    const freeTop = f.side > 0 ? poly[2] : poly[3];
-    const freeBot = f.side > 0 ? poly[1] : poly[0];
-    const otherTop = f.side > 0 ? poly[3] : poly[2];
-    const T = 0.42;
-    const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-    const lenFree = Math.hypot(freeTop[0] - freeBot[0], freeTop[1] - freeBot[1]);
-    const lenTop = Math.hypot(freeTop[0] - otherTop[0], freeTop[1] - otherTop[1]);
-    const qa = along(freeTop, freeBot, T / lenFree);
-    const qb = along(freeTop, otherTop, Math.min(0.9, (T * 0.75) / lenTop));
-    const rest = f.side > 0 ? [poly[0], poly[1], qa, qb, poly[3]] : [poly[0], poly[1], poly[2], qb, qa];
-    S.facets.get(f.id).poly = rest;
-    S.add(`${f.id}t`, [freeTop, qb, qa].map((q) => q.slice()), {
-      parent: f.id, a: qa, b: qb, side: 'out', deg: 158, t0: 0.78, t1: 0.96,
-    });
-  });
-  return { sheet: S, uc: wrap.uc, HV, yTop: 2.38, zTop: -0.285, tilt: 0.611 };
+// apoya un punto sobre la falda (capa exterior del cruce delante)
+function onSkirt(lift) {
+  return (p) => {
+    let phi = Math.atan2(p.x, p.z);
+    if (phi < 0.38) phi += Math.PI * 2;
+    const r = skirtRadius(phi, p.y) + lift;
+    p.x = Math.sin(phi) * r;
+    p.z = Math.cos(phi) * r;
+  };
 }
 
 /* ---------- Tira naranja (cinta plana) ---------- */
-function ribbon(points, width, outward) {
+function ribbon(points, width) {
   const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-  const N = 80;
+  const N = 140;
   const pos = [];
   const uv = [];
   const idx = [];
+  const out = new THREE.Vector3();
   for (let i = 0; i <= N; i++) {
     const t = i / N;
     const p = curve.getPoint(t);
     const tan = curve.getTangent(t);
-    const out = outward(p);
+    out.set(p.x, 0, p.z / (DEPTH * DEPTH)).normalize();
     const side = new THREE.Vector3().crossVectors(tan, out).normalize().multiplyScalar(width / 2);
     pos.push(p.x + side.x, p.y + side.y, p.z + side.z, p.x - side.x, p.y - side.y, p.z - side.z);
-    uv.push(0, t * 8, 1, t * 8);
+    uv.push(0, t * 10, 1, t * 10);
     if (i < N) {
       const a = i * 2;
       idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -405,106 +583,160 @@ function ribbon(points, width, outward) {
   return g;
 }
 
+/* ---------- Corchete metálico: cúpula con pestaña ---------- */
+function snapGeometry() {
+  const pts = [
+    [0, 0.0045], [0.004, 0.0043], [0.0068, 0.0036], [0.0085, 0.0024],
+    [0.0092, 0.0016], [0.012, 0.0012], [0.0128, 0.0006], [0.0128, 0], [0, 0],
+  ].map(([x, y]) => new THREE.Vector2(x, y));
+  return new THREE.LatheGeometry(pts, 24);
+}
+
 /* =========================================================
    Ensamblado
    ========================================================= */
 export function createZeroWasteOrigami() {
   const group = new THREE.Group();
   const uniforms = createDissolveUniforms();
-  const trimUniforms = createDissolveUniforms();
-  const normalMap = crinkleNormalMap();
-  normalMap.repeat.set(5, 5);
+  const crinkle = crinkleNormalMap();
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const taffeta = (sheet) => {
+  const taffeta = (map, W = 1, H = 1) => {
+    const normalMap = crinkle.clone();
+    normalMap.repeat.set(Math.max(1, W / 0.32), Math.max(1, H / 0.32));
+    normalMap.needsUpdate = true;
     const m = new THREE.MeshPhysicalMaterial({
-      map: sheetTexture(sheet.w, sheet.h, sheet.creases()),
+      map,
       normalMap,
-      normalScale: new THREE.Vector2(0.18, 0.18),
+      normalScale: new THREE.Vector2(0.2, 0.2),
       roughness: 0.42,
       metalness: 0,
       sheen: 0.6,
       sheenRoughness: 0.4,
       sheenColor: new THREE.Color(0xfff2d8),
+      vertexColors: true,
       side: THREE.DoubleSide,
-      envMapIntensity: 1,
     });
     applyDissolve(m, uniforms);
     return m;
   };
+  const addPanel = (o) => {
+    const pnl = panel(o);
+    const mesh = new THREE.Mesh(pnl.geometry, taffeta(pnl.texture, pnl.W, pnl.H));
+    mesh.castShadow = true;
+    mesh.receiveShadow = o.receive !== false;
+    group.add(mesh);
+    return pnl;
+  };
 
-  const dress = buildDress();
-  const jacket = buildJacket();
-  group.add(dress.sheet.build(taffeta(dress.sheet), placeMatrix(dress.uc, dress.HV, dress.yTop, dress.zTop, dress.tilt)));
-  group.add(jacket.sheet.build(taffeta(jacket.sheet), placeMatrix(jacket.uc, jacket.HV, jacket.yTop, jacket.zTop, jacket.tilt)));
-
-  // pose final para colocar tira y corchetes
-  dress.sheet.pose(1);
-  jacket.sheet.pose(1);
-
-  const white = solidMap();
-  const strapMat = new THREE.MeshStandardMaterial({ map: white, color: ORANGE, roughness: 0.75, side: THREE.DoubleSide });
-  const metal = new THREE.MeshStandardMaterial({ map: white, color: 0xc9c9c4, metalness: 1, roughness: 0.28 });
-  applyDissolve(strapMat, trimUniforms);
-  applyDissolve(metal, trimUniforms);
-
-  // tira: corchetes en el escote delantero del vestido, sube por el cuello y baja a la espalda
-  const trims = new THREE.Group();
-  const ends = [
-    dress.sheet.pointAt('dR4', dress.front.poly[3][0] + 0.1, dress.HV - 0.04, 0.008),
-    dress.sheet.pointAt('dL4', dress.sheet.facets.get('dL4').poly[2][0] - 0.1, dress.HV - 0.04, 0.008),
-  ];
-  ends.forEach((a) => {
-    const x = Math.sign(a.x) * 0.165;
-    const pts = [
-      a,
-      new THREE.Vector3(a.x * 0.6 + x * 0.4, 2.2, Math.max(0.2, a.z - 0.05)),
-      new THREE.Vector3(x, 2.35, 0.1),
-      new THREE.Vector3(x * 1.05, 2.385, -0.03),
-      new THREE.Vector3(x * 1.12, 2.33, -0.15),
-      new THREE.Vector3(x * 1.25, 2.18, -0.22),
-    ];
-    const outward = (p) => new THREE.Vector3(p.x * 0.6, 0.9, p.z).normalize();
-    trims.add(new THREE.Mesh(ribbon(pts, 0.036, outward), strapMat));
-    const snap = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.006, 20), metal);
-    snap.position.copy(a);
-    snap.rotation.x = Math.PI / 2;
-    trims.add(snap);
+  // --- pichi ---
+  const skirt = dressSkirt();
+  const skirtMesh = new THREE.Mesh(skirt.geometry, taffeta(skirt.texture, 2.9, 1.4));
+  skirtMesh.castShadow = true;
+  group.add(skirtMesh);
+  const bib = addPanel({
+    bottom: [V(-0.16, 1.76, 0.315), V(0.16, 1.76, 0.315)],
+    top: [V(-0.15, 2.17, 0.262), V(0.15, 2.17, 0.262)],
+    out: V(0, 0, 1), clear: 0.012, receive: false,
+    stitched: ['left', 'right', 'top'],
+    disp: (p) => 0.004 * Math.cos(p.x * 10) - 0.003 * Math.sin((p.y - 1.76) * 7.6),
   });
-  group.add(trims);
+  // solapa delantera: el borde del cruce de la falda se dobla hacia fuera en abanico
+  // (el doblez coincide con el borde en diagonal; asoma bajo la capa)
+  const edgeAt = (y) => {
+    const phi = 0.38 - 0.55 * (1 - (y - D_HEM) / (D_TOP_F - D_HEM));
+    return V(Math.sin(phi), y, Math.cos(phi));
+  };
+  const lift = onSkirt(0.012);
+  const fA = edgeAt(1.52);
+  const fB = edgeAt(0.74);
+  const fApex = V(-0.36, 1.02, 0.3);
+  [fA, fB, fApex].forEach(lift);
+  addPanel({
+    bottom: [fA, fB], top: [fApex], out: V(0, 0, 1), conform: lift, step: 0.012,
+    pinned: ['bottom'], stitched: ['left', 'right'], pinFade: 0.03,
+    disp: fan({ apex: fApex, from: fA, to: fB, normal: V(0, 0, 1), n: 4, k: 0.05 }),
+  });
 
-  // empieza extendido
-  dress.sheet.pose(0);
-  jacket.sheet.pose(0);
+  // --- capa ---
+  const P = capePieces();
+  const built = {};
+  Object.entries(P).forEach(([name, o]) => { built[name] = addPanel(o); });
 
-  let reveal = 0;
-  let start = null;
-  let forced = null;
-  if (window.__dbg) window.__dbg.fold = (p) => { forced = p; };
+  // solapas del pecho: un triángulo por lado que cae hacia el centro, con la esquina doblada
+  [1, -1].forEach((s) => {
+    const front = built[`front${s}`];
+    // triángulo: arriba el doblez (Ti-To), abajo el borde largo en diagonal hasta el centro
+    const To = front.point(0.985, 0.76, 0.006);
+    const Ti = V(s * 0.085, 1.95, 0.318);
+    const Ap = V(s * 0.004, 1.57, s > 0 ? 0.392 : 0.384);
+    addPanel({
+      bottom: [Ap, To], top: [Ti], out: V(0, 0, 1),
+      pinned: ['right'], stitched: ['left', 'bottom'], pinFade: 0.03, step: 0.011,
+      disp: crease(Ti.clone().lerp(To, 0.55), Ap.clone().lerp(To, 0.45), 0.05, -0.007),
+    });
+    // esquina interior doblada hacia abajo sobre la solapa
+    const P1 = Ti.clone().lerp(To, 0.36);
+    const P2 = Ti.clone().lerp(Ap, 0.48);
+    const nf = new THREE.Vector3().subVectors(To, Ti).cross(new THREE.Vector3().subVectors(Ap, Ti)).normalize();
+    if (nf.z < 0) nf.negate();
+    const d = new THREE.Vector3().subVectors(P1, P2).normalize();
+    const proj = P2.clone().addScaledVector(d, new THREE.Vector3().subVectors(Ti, P2).dot(d));
+    const tip = proj.multiplyScalar(2).sub(Ti).addScaledVector(nf, 0.012);
+    addPanel({
+      bottom: [P2.clone().addScaledVector(nf, 0.005), P1.clone().addScaledVector(nf, 0.005)],
+      top: [tip], out: nf, stitched: ['left', 'right'], step: 0.01,
+    });
+  });
+
+  // --- tira naranja al cuello y corchetes ---
+  const white = solidMap();
+  const strapMat = new THREE.MeshStandardMaterial({ map: white, color: ORANGE, roughness: 0.7, side: THREE.DoubleSide });
+  const metal = new THREE.MeshStandardMaterial({ map: white, color: 0xe6e4de, metalness: 0.5, roughness: 0.32 });
+  applyDissolve(strapMat, uniforms);
+  applyDissolve(metal, uniforms);
+
+  const a = bib.point(0.1, 0.95, 0.004);
+  const b = bib.point(0.9, 0.95, 0.004);
+  const half = [
+    V(0, 0, 0), // se sustituye por la esquina del peto
+    V(0.15, 2.26, 0.215),
+    V(0.156, 2.33, 0.137),
+    V(0.159, 2.367, 0.05),
+    V(0.158, 2.378, -0.012),
+    V(0.112, 2.382, -0.086),
+  ];
+  const strapPts = [
+    a,
+    ...half.slice(1).map((q) => V(-q.x, q.y, q.z)),
+    V(0, 2.385, -0.118),
+    ...half.slice(1).reverse().map((q) => q.clone()),
+    b,
+  ];
+  strapPts.forEach((q) => clearBody(q, 0.008));
+  const strap = new THREE.Mesh(ribbon(strapPts, 0.034), strapMat);
+  strap.castShadow = true;
+  group.add(strap);
+
+  const snapGeo = snapGeometry();
+  const snapAt = (p, n) => {
+    const m = new THREE.Mesh(snapGeo, metal);
+    m.position.copy(p);
+    m.quaternion.setFromUnitVectors(UP, n);
+    group.add(m);
+  };
+  snapAt(a, bib.normal(0.1, 0.95));
+  snapAt(b, bib.normal(0.9, 0.95));
+  [1, -1].forEach((s) => {
+    const f = built[`front${s}`];
+    snapAt(f.point(0.1, 0.955, 0.003), f.normal(0.1, 0.955));
+  });
+
   group.visible = false;
-
   return {
     group,
     setReveal(v) {
-      reveal = v;
       uniforms.uReveal.value = v <= 0 ? -0.05 : v * 1.06 - 0.03;
       group.visible = v > 0.001;
-    },
-    // cada fotograma: al mostrarse del todo, los rectángulos se pliegan
-    update(now) {
-      if (reveal <= 0.001) {
-        if (start !== null) { start = null; dress.sheet.pose(0); jacket.sheet.pose(0); }
-        trimUniforms.uReveal.value = -0.05;
-        return;
-      }
-      if (start === null && reveal >= 0.999) start = now + 250;
-      let p = reduceMotion ? 1 : start === null ? 0 : clamp((now - start) / FOLD_MS, 0, 1);
-      if (forced !== null) p = forced;
-      dress.sheet.pose(p);
-      jacket.sheet.pose(p);
-      const k = smooth(0.9, 1, p) * reveal;
-      trimUniforms.uReveal.value = k <= 0 ? -0.05 : k * 1.06 - 0.03;
     },
   };
 }

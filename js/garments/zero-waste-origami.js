@@ -333,6 +333,7 @@ function panel(o) {
       nrm(u, v, n);
       p.addScaledVector(n, d.total);
       if (o.clear) clearBody(p, o.clear);
+      if (o.skirt) clearSkirt(p, o.skirt);
       const k = j * cols + i;
       pos[k * 3] = p.x;
       pos[k * 3 + 1] = p.y;
@@ -383,6 +384,8 @@ const XS = 0.64;    // ancho del hombro de la capa
 const ZNB = -0.165; // nuca (deja ver el cuello por la V)
 const ZB = -0.31;   // espalda
 const ZF = 0.27;    // delantero
+// punta de la manga: a la altura de la rodilla, algo hacia dentro del hombro
+const tipOf = (s) => V(s * 0.55, 1.02, -0.02);
 
 function capePieces() {
   const P = {};
@@ -391,8 +394,7 @@ function capePieces() {
     const NF = V(s * XN, YN, ZF);
     const SB = V(s * XS, YS, ZB);
     const SF = V(s * XS, YS, ZF);
-    const SbBot = V(s * 0.68, 1.16, -0.3);  // bajo del costado, detrás
-    const SfBot = V(s * 0.63, 1.0, 0.22);   // punta del costado, delante
+    const TIP = tipOf(s);                     // punta de la manga
     const FbIn = V(s * 0.22, 1.28, 0.355);  // bajo del delantero, junto a la abertura
 
     // canesú: un plano liso sobre el hombro
@@ -402,38 +404,32 @@ function capePieces() {
       disp: (p) => 0.0025 * Math.sin(p.z * 14 + p.x * 9),
     };
 
-    // costado: cae recto desde el hombro, pliegue de caja hacia fuera y bajo en punta
-    const mt = SB.clone().lerp(SF, 0.5);
-    const mb = SbBot.clone().lerp(SfBot, 0.52);
-    const sideOff = V(0, 0, 0.085);
-    const below = (f) => (p) => f(p) * smooth(2.1, 1.35, p.y);
+    // manga: triángulo con la base en el hombro y el vértice en la punta.
+    // Delante y detrás se cierran sobre él como una manga de kimono plegada;
+    // un doblez en monte por el centro le da volumen.
     P[`side${s}`] = {
-      bottom: [SbBot, SfBot], top: [SB, SF], out: V(s, 0, 0), clear: 0.03,
-      pinned: ['top', 'left', 'right'], stitched: ['bottom'], pinFade: 0.05,
-      disp: sum(
-        below(crease(mt, mb, 0.07, 0.03)),
-        below(crease(mt.clone().sub(sideOff), mb.clone().sub(sideOff), 0.06, -0.014)),
-        below(crease(mt.clone().add(sideOff), mb.clone().add(sideOff), 0.06, -0.014)),
-        crease(SF, SbBot.clone().lerp(SB, 0.25), 0.05, -0.006),
-      ),
+      bottom: [SB, SF], top: [TIP], out: V(s, 0, 0), clear: 0.03,
+      pinned: ['bottom', 'left', 'right'], pinFade: 0.05,
+      disp: crease(SB.clone().lerp(SF, 0.5), TIP, 0.3, 0.045, 0.004),
     };
 
     // delantero: pliegues en abanico que salen de debajo de la solapa del pecho
     // y llegan al bajo (el dobladillo queda en zigzag), y un pliegue diagonal arriba
     const apex = FbIn.clone().lerp(NF, 0.36);
     P[`front${s}`] = {
-      bottom: [FbIn, SfBot], top: [NF, SF], out: V(0, 0, 1), clear: 0.03,
+      bottom: [FbIn, TIP], top: [NF, SF], out: V(0, 0, 1), clear: 0.03,
       pinned: ['top', 'right'], stitched: ['bottom', 'left'], pinFade: 0.05,
       disp: sum(
-        fan({ apex, from: FbIn.clone().lerp(SfBot, 0.04), to: SF.clone().lerp(SfBot, 0.62), normal: V(0, 0, 1), n: 5, k: 0.055 }),
+        fan({ apex, from: FbIn.clone().lerp(TIP, 0.04), to: SF.clone().lerp(TIP, 0.62), normal: V(0, 0, 1), n: 5, k: 0.055 }),
         crease(SF.clone().lerp(NF, 0.08), V(s * 0.34, 1.97, 0.3), 0.05, 0.012),
       ),
     };
 
-    // mitades de la espalda: se cruzan en el centro y abren la V del escote
+    // mitades de la espalda: se cruzan en el centro y abren la V del escote;
+    // la esquina exterior queda sobre el borde trasero de la manga
     const top = s > 0;
     const C = V(-s * 0.06, 1.62, top ? -0.418 : -0.404);
-    const O = V(s * 0.665, 1.82, -0.37);
+    const O = SB.clone().lerp(TIP, 0.339).add(V(s * 0.02, 0, -0.03));
     P[`backHalf${s}`] = {
       bottom: [C, O], top: [NB, SB], out: V(0, 0, -1), clear: 0.012,
       pinned: ['top'], stitched: ['left', 'bottom', 'right'], pinFade: 0.05,
@@ -443,17 +439,22 @@ function capePieces() {
   });
 
   // espalda baja, bajo las dos mitades: pliegues en abanico que nacen bajo el
-  // cruce y bajan hasta el dobladillo, que acaba en punta en los costados
+  // cruce y bajan hasta el dobladillo, que sube del centro a las puntas de las mangas
   const bApex = V(0, 1.72, -0.33);
-  const lowFan = fan({ apex: bApex, from: V(-0.66, 1.2, -0.3), to: V(0.66, 1.2, -0.3), normal: V(0, 0, -1), n: 7, k: 0.05 });
+  const tipL = tipOf(-1);
+  const tipR = tipOf(1);
+  const edgeAt = (s) => V(s * XS, YS, ZB).lerp(tipOf(s), 0.287);
+  const lowFan = fan({ apex: bApex, from: tipL, to: tipR, normal: V(0, 0, -1), n: 7, k: 0.05 });
   P.backLow = {
-    bottom: [V(-0.68, 1.12, -0.3), V(0, 1.36, -0.355), V(0.68, 1.12, -0.3)],
-    top: [V(-0.652, 1.9, -0.307), V(0, 1.88, -0.3), V(0.652, 1.9, -0.307)],
+    bottom: [tipL, V(0, 1.36, -0.385), tipR],
+    top: [edgeAt(-1), V(0, 1.88, -0.31), edgeAt(1)],
     out: V(0, 0, -1), clear: 0.035,
     pinned: ['left', 'right'], stitched: ['bottom'], pinFade: 0.05,
     // los pliegues se apagan arriba, donde la espalda baja queda tapada por las mitades
     disp: (p) => lowFan(p) * smooth(1.84, 1.7, p.y),
   };
+  // la capa nunca atraviesa la falda del pichi
+  Object.values(P).forEach((o) => { o.skirt = 0.022; });
   return P;
 }
 
@@ -463,6 +464,8 @@ function capePieces() {
 const D_TOP_F = 1.8;
 const D_TOP_B = 1.56;
 const D_HEM = 0.42;
+
+const skirtTop = (phi) => D_TOP_B + (D_TOP_F - D_TOP_B) * Math.pow(Math.max(0, Math.cos(phi)), 1.5);
 
 function dressBodyRadius(phi, y) {
   const t = clamp((D_TOP_F - y) / (D_TOP_F - D_HEM));
@@ -503,7 +506,7 @@ function dressSkirt() {
   const pos = new Float32Array(cols * rows * 3);
   const uv = new Float32Array(cols * rows * 2);
   const D = new Float32Array(cols * rows);
-  const topAt = (phi) => D_TOP_B + (D_TOP_F - D_TOP_B) * Math.pow(Math.max(0, Math.cos(phi)), 1.5);
+  const topAt = skirtTop;
   // borde del cruce en diagonal: arriba llega a la derecha, abajo se queda corto
   const endPhi = (y) => PHI1 - 0.55 * (1 - (y - D_HEM) / (D_TOP_F - D_HEM));
   for (let j = 0; j < rows; j++) {
@@ -541,6 +544,23 @@ function dressSkirt() {
     geometry: g,
     texture: panelTexture((PHI1 - PHI0) * 0.43, D_TOP_F - D_HEM, ['bottom', 'right', 'top']),
   };
+}
+
+// empuja fuera de la falda un punto que quede dentro (más un margen)
+function clearSkirt(p, m) {
+  if (p.y < D_HEM || p.y > D_TOP_F + 0.02) return;
+  let phi = Math.atan2(p.x, p.z);
+  if (phi < 0.38) phi += Math.PI * 2;
+  // junto al borde superior de la falda el empuje se desvanece (sin escalón)
+  const f = smooth(skirtTop(phi) + 0.03, skirtTop(phi) - 0.08, p.y);
+  if (f <= 0) return;
+  const r = Math.hypot(p.x, p.z);
+  const rs = skirtRadius(phi, p.y) + m;
+  if (r < rs && r > 1e-6) {
+    const k = (r + (rs - r) * f) / r;
+    p.x *= k;
+    p.z *= k;
+  }
 }
 
 // apoya un punto sobre la falda (capa exterior del cruce delante)
